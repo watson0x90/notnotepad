@@ -1,0 +1,92 @@
+.ribbon {
+  flex-shrink: 0;
+  background: var(--vscode-editorGroupHeader-tabsBackground);
+  border-bottom: 1px solid var(--vscode-editorGroup-border);
+  padding: 4px 8px;
+  user-select: none;
+}
+
+.ribbon-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+}
+
+.ribbon-row + .ribbon-row {
+  margin-top: 2px;
+}
+
+.ribbon-group {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  position: relative;
+}
+
+.ribbon-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--vscode-editorGroup-border);
+  margin: 0 6px;
+}
+
+.ribbon-spacer {
+  flex: 1;
+}
+
+.ribbon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--vscode-foreground);
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.ribbon-btn:hover {
+  background: var(--vscode-toolbar-hoverBackground);
+}
+
+.ribbon-btn.active {
+  background: var(--vscode-toolbar-activeBackground);
+  border-color: var(--vscode-focusBorder);
+}
+
+.ribbon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.ribbon-btn:disabled:hover {
+  background: transparent;
+}
+
+.ribbon-btn-label {
+  width: auto;
+  padding: 0 8px;
+  font-size: 12px;
+  gap: 4px;
+}
+
+.ribbon-select {
+  height: 28px;
+  padding: 0 4px;
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground, var(--vscode-foreground));
+  border: 1px solid var(--vscode-input-border, transparent);
+  border-radius: 3px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ribbon-select:focus {
+  outline: 1px solid var(--vscode-focusBorder);
+}
