@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "outDir": "./dist/webview",
+    "rootDir": "./webview",
+    "types": ["react", "react-dom"],
+    "paths": {
+      "@shared/*": ["./src/shared/*"]
+    }
+  },
+  "include": ["webview/**/*.ts", "webview/**/*.tsx", "src/shared/**/*.ts"],
+  "exclude": ["node_modules"]
+}

@@ -1,0 +1,14 @@
+.vscode/**
+.vscode-test/**
+src/**
+webview/**
+test/**
+code_references/**
+node_modules/**
+.gitignore
+tsconfig*.json
+esbuild.js
+vite.config.ts
+vitest.config.ts
+.superpowers/**
+docs/**

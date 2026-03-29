@@ -1,0 +1,78 @@
+{
+  "name": "notnotepad",
+  "displayName": "NotNotepad",
+  "description": "A rich Tiptap-powered editor for .md and .txt files",
+  "version": "0.1.0",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "notnotepad.editor",
+        "displayName": "NotNotepad",
+        "selector": [
+          { "filenamePattern": "*.md" },
+          { "filenamePattern": "*.txt" }
+        ],
+        "priority": "default"
+      }
+    ],
+    "commands": [
+      {
+        "command": "notnotepad.openDefault",
+        "title": "NotNotepad: Open with Default Editor"
+      }
+    ]
+  },
+  "scripts": {
+    "build:ext": "node esbuild.js",
+    "build:web": "vite build",
+    "build": "npm run build:ext && npm run build:web",
+    "watch:ext": "node esbuild.js --watch",
+    "watch:web": "vite build --watch",
+    "watch": "concurrently \"npm run watch:ext\" \"npm run watch:web\"",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:integration": "node ./dist/test/runTests.js",
+    "package": "vsce package",
+    "lint": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/react": "^18.2.48",
+    "@types/react-dom": "^18.2.18",
+    "@types/vscode": "^1.85.0",
+    "@vscode/test-electron": "^2.3.9",
+    "@vscode/vsce": "^2.22.0",
+    "concurrently": "^8.2.2",
+    "esbuild": "^0.20.0",
+    "typescript": "^5.3.3",
+    "vite": "^5.0.12",
+    "@vitejs/plugin-react": "^4.2.1",
+    "vitest": "^1.2.2"
+  },
+  "dependencies": {
+    "@tiptap/core": "^3.21.0",
+    "@tiptap/react": "^3.21.0",
+    "@tiptap/pm": "^3.21.0",
+    "@tiptap/starter-kit": "^3.21.0",
+    "@tiptap/markdown": "^3.21.0",
+    "@tiptap/extension-underline": "^3.21.0",
+    "@tiptap/extension-link": "^3.21.0",
+    "@tiptap/extension-image": "^3.21.0",
+    "@tiptap/extension-table": "^3.21.0",
+    "@tiptap/extension-table-row": "^3.21.0",
+    "@tiptap/extension-table-cell": "^3.21.0",
+    "@tiptap/extension-table-header": "^3.21.0",
+    "@tiptap/extension-text-align": "^3.21.0",
+    "@tiptap/extension-superscript": "^3.21.0",
+    "@tiptap/extension-subscript": "^3.21.0",
+    "@tiptap/extension-highlight": "^3.21.0",
+    "@tiptap/extension-character-count": "^3.21.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  }
+}
