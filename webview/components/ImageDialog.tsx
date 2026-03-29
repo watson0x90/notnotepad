@@ -55,10 +55,13 @@ export default function ImageDialog({ editor, fileType, onClose }: ImageDialogPr
   }, [editor, onClose]);
 
   // Request file listing when input changes and starts with @
+  const lastRequestedDir = useRef<string | null>(null);
+
   useEffect(() => {
     if (!input.startsWith('@')) {
       setShowSuggestions(false);
       setSuggestions([]);
+      lastRequestedDir.current = null;
       return;
     }
 
@@ -67,10 +70,15 @@ export default function ImageDialog({ editor, fileType, onClose }: ImageDialogPr
     const lastSlash = pathAfterAt.lastIndexOf('/');
     const dir = lastSlash === -1 ? '.' : pathAfterAt.slice(0, lastSlash) || '.';
 
-    if (dir !== currentDir || suggestions.length === 0) {
+    // Always request when directory changes (use ref to avoid stale closure)
+    if (dir !== lastRequestedDir.current) {
+      lastRequestedDir.current = dir;
       setCurrentDir(dir);
       const msg: WebviewMessage = { type: 'browseFiles', directory: dir === '.' ? '.' : dir };
       vscode.postMessage(msg);
+    } else {
+      // Same directory, just show existing suggestions (filtered by typed text)
+      setShowSuggestions(true);
     }
   }, [input]);
 
@@ -177,19 +185,26 @@ export default function ImageDialog({ editor, fileType, onClose }: ImageDialogPr
         />
 
         {/* Autocomplete dropdown */}
-        {showSuggestions && filteredSuggestions.length > 0 && (
+        {showSuggestions && input.startsWith('@') && (
           <div className="image-suggestions">
-            {filteredSuggestions.map((entry, i) => (
-              <div
-                key={entry.name}
-                className={`image-suggestion ${i === selectedIndex ? 'selected' : ''}`}
-                onClick={() => selectSuggestion(entry)}
-                onMouseEnter={() => setSelectedIndex(i)}
-              >
-                <span className="suggestion-icon">{entry.isDirectory ? '📁' : '🖼'}</span>
-                <span className="suggestion-name">{entry.name}</span>
+            {filteredSuggestions.length > 0 ? (
+              filteredSuggestions.map((entry, i) => (
+                <div
+                  key={entry.name}
+                  className={`image-suggestion ${i === selectedIndex ? 'selected' : ''}`}
+                  onClick={() => selectSuggestion(entry)}
+                  onMouseEnter={() => setSelectedIndex(i)}
+                >
+                  <span className="suggestion-icon">{entry.isDirectory ? '📁' : '🖼'}</span>
+                  <span className="suggestion-name">{entry.name}</span>
+                </div>
+              ))
+            ) : (
+              <div className="image-suggestion" style={{ opacity: 0.6, cursor: 'default' }}>
+                <span className="suggestion-icon">📭</span>
+                <span className="suggestion-name">No images found in this directory</span>
               </div>
-            ))}
+            )}
           </div>
         )}
       </div>

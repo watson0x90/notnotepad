@@ -6,6 +6,7 @@
   color: var(--vscode-editor-foreground);
   font-family: var(--vscode-editor-font-family, 'Segoe UI', sans-serif);
   font-size: var(--vscode-editor-font-size, 14px);
+  cursor: text;
 }
 
 .editor-container .tiptap {

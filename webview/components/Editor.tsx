@@ -166,8 +166,15 @@ export default function Editor({ content, fileType, onEdit, onEditorReady }: Edi
     };
   }, [editor, fileType, onEdit]);
 
+  const handleContainerClick = (e: React.MouseEvent) => {
+    // If clicking empty space below content, focus editor at end
+    if (editor && !editor.isDestroyed && e.target === e.currentTarget) {
+      editor.commands.focus('end');
+    }
+  };
+
   return (
-    <div className="editor-container">
+    <div className="editor-container" onClick={handleContainerClick}>
       <EditorContent editor={editor} />
     </div>
   );
