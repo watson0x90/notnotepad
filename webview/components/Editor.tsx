@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
+import type { Editor as TiptapEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { Markdown } from '@tiptap/markdown';
 import Underline from '@tiptap/extension-underline';
@@ -16,11 +17,21 @@ import Highlight from '@tiptap/extension-highlight';
 import CharacterCount from '@tiptap/extension-character-count';
 import '../styles/editor.css';
 
+function textToHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .split('\n')
+    .map(line => `<p>${line || '<br>'}</p>`)
+    .join('');
+}
+
 interface EditorProps {
   content: string;
   fileType: 'md' | 'txt';
   onEdit: (content: string) => void;
-  onEditorReady?: (editor: any) => void;
+  onEditorReady?: (editor: TiptapEditor) => void;
 }
 
 const baseExtensions = [
@@ -66,7 +77,7 @@ export default function Editor({ content, fileType, onEdit, onEditorReady }: Edi
 
   const editor = useEditor({
     extensions,
-    content: fileType === 'md' ? content : `<p>${content}</p>`,
+    content: fileType === 'md' ? content : textToHtml(content),
     contentType: fileType === 'md' ? 'markdown' : undefined,
     immediatelyRender: true,
     onUpdate: ({ editor }) => {
@@ -108,7 +119,7 @@ export default function Editor({ content, fileType, onEdit, onEditorReady }: Edi
       if (fileType === 'md') {
         editor.commands.setContent(content, { contentType: 'markdown' });
       } else {
-        editor.commands.setContent(`<p>${content}</p>`);
+        editor.commands.setContent(textToHtml(content));
       }
     }
   }, [content, editor, fileType]);
