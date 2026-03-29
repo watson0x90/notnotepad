@@ -23,16 +23,7 @@ import TaskList from '@tiptap/extension-task-list';
 import TaskItem from '@tiptap/extension-task-item';
 import { Color } from '@tiptap/extension-color';
 import { TextStyle } from '@tiptap/extension-text-style';
-function textToHtml(text: string): string {
-  return text
-    .replace(/\r\n/g, '\n')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .split('\n')
-    .map(line => `<p>${line || '<br>'}</p>`)
-    .join('');
-}
+import { textToHtml } from '../lib/textToHtml';
 
 interface EditorProps {
   content: string;

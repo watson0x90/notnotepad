@@ -29,13 +29,17 @@ export default function TablePicker({ editor, onClose }: TablePickerProps) {
   return (
     <div className="table-picker popover">
       <div className="table-picker-label">{hoverRow > 0 ? `${hoverRow} × ${hoverCol}` : 'Select size'}</div>
-      <div className="table-picker-grid">
+      <div className="table-picker-grid" role="grid" aria-label="Table size picker">
         {Array.from({ length: MAX_ROWS }, (_, row) =>
           Array.from({ length: MAX_COLS }, (_, col) => (
             <div key={`${row}-${col}`}
+              role="button"
+              tabIndex={0}
+              aria-label={`Insert ${row + 1} by ${col + 1} table`}
               className={`table-picker-cell ${row < hoverRow && col < hoverCol ? 'highlighted' : ''}`}
               onMouseEnter={() => { setHoverRow(row + 1); setHoverCol(col + 1); }}
-              onClick={() => insertTable(row + 1, col + 1)} />
+              onClick={() => insertTable(row + 1, col + 1)}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); insertTable(row + 1, col + 1); } }} />
           ))
         )}
       </div>

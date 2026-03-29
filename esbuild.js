@@ -1,6 +1,7 @@
 const esbuild = require('esbuild');
 
 const isWatch = process.argv.includes('--watch');
+const isProduction = process.argv.includes('--production');
 
 /** @type {import('esbuild').BuildOptions} */
 const buildOptions = {
@@ -12,7 +13,7 @@ const buildOptions = {
   platform: 'node',
   target: 'node18',
   sourcemap: true,
-  minify: false,
+  minify: isProduction,
 };
 
 async function main() {
