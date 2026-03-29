@@ -23,10 +23,9 @@ import TaskList from '@tiptap/extension-task-list';
 import TaskItem from '@tiptap/extension-task-item';
 import { Color } from '@tiptap/extension-color';
 import { TextStyle } from '@tiptap/extension-text-style';
-import '../styles/editor.css';
-
 function textToHtml(text: string): string {
   return text
+    .replace(/\r\n/g, '\n')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -85,6 +84,7 @@ const baseExtensions = [
 export default function Editor({ content, fileType, onEdit, onEditorReady }: EditorProps) {
   const debounceTimer = useRef<ReturnType<typeof setTimeout>>();
   const isExternalUpdate = useRef(false);
+  const lastExternalContent = useRef<string>(content);
 
   const extensions = fileType === 'md'
     ? [
@@ -132,11 +132,9 @@ export default function Editor({ content, fileType, onEdit, onEditorReady }: Edi
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
 
-    const currentContent = fileType === 'md'
-      ? editor.getMarkdown()
-      : editor.getText();
-
-    if (currentContent !== content) {
+    // Compare against last-received external content, not re-serialized editor content
+    if (content !== lastExternalContent.current) {
+      lastExternalContent.current = content;
       isExternalUpdate.current = true;
       if (fileType === 'md') {
         editor.commands.setContent(content, { contentType: 'markdown' });

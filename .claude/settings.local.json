@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run:*)",
+      "Bash(npm install:*)",
+      "mcp__plugin_context-mode_context-mode__ctx_batch_execute",
+      "mcp__plugin_context-mode_context-mode__ctx_execute",
+      "mcp__plugin_context-mode_context-mode__ctx_execute_file",
+      "mcp__plugin_context-mode_context-mode__ctx_search",
+      "Bash(node -e \"try { require.resolve\\(''@tiptap/extension-details''\\); console.log\\(''details: ok''\\) } catch\\(e\\) { console.log\\(''details: missing''\\) }\")",
+      "Bash(node -e \"const r = require\\(''@tiptap/react''\\); console.log\\(''BubbleMenu:'', !!r.BubbleMenu\\); console.log\\(''FloatingMenu:'', !!r.FloatingMenu\\)\")",
+      "Bash(grep -r \"BubbleMenu\\\\|FloatingMenu\" D:/base/dev_work/NotNotepad/node_modules/@tiptap/react/dist/ --include=*.cjs -l)",
+      "Bash(node -e \"const m = require\\(''@tiptap/extension-text-style''\\); console.log\\(Object.keys\\(m\\)\\)\")",
+      "Bash(node -e \"const m = require\\(''@tiptap/extension-details''\\); console.log\\(Object.keys\\(m\\)\\)\")",
+      "Bash(node -e \"const m = require\\(''@tiptap/extension-color''\\); console.log\\(Object.keys\\(m\\)\\)\")",
+      "Bash(node -e \"const m = require\\(''@tiptap/extension-typography''\\); console.log\\(Object.keys\\(m\\)\\)\")",
+      "Bash(node -e \"const m = require\\(''@tiptap/extension-placeholder''\\); console.log\\(Object.keys\\(m\\)\\)\")",
+      "Bash(node -e \"const m = require\\(''@tiptap/extension-task-list''\\); console.log\\(Object.keys\\(m\\)\\)\")",
+      "Bash(node -e \"const m = require\\(''@tiptap/extension-task-item''\\); console.log\\(Object.keys\\(m\\)\\)\")"
+    ]
+  }
+}

@@ -35,10 +35,21 @@ export default function ImageDialog({ editor, fileType, onClose }: ImageDialogPr
   }, [editor, onClose]);
 
   const insertFromUrl = () => {
-    if (url.trim()) {
-      editor.chain().focus().setImage({ src: url.trim(), alt: '' }).run();
-      onClose();
+    const trimmed = url.trim();
+    if (!trimmed) return;
+    let parsed: URL;
+    try {
+      parsed = new URL(trimmed);
+    } catch {
+      alert('Please enter a valid URL.');
+      return;
     }
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      alert('Only http: and https: URLs are allowed.');
+      return;
+    }
+    editor.chain().focus().setImage({ src: trimmed, alt: '' }).run();
+    onClose();
   };
 
   const requestFilePicker = () => {

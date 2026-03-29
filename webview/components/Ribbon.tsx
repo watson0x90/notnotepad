@@ -11,14 +11,6 @@ interface RibbonProps {
   fileType: 'md' | 'txt';
 }
 
-// SVG icon helper — 16x16 viewBox, stroke-based
-const Icon = ({ d, fill }: { d: string; fill?: boolean }) => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill={fill ? 'currentColor' : 'none'}
-    stroke={fill ? 'none' : 'currentColor'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-    <path d={d} />
-  </svg>
-);
-
 // Standard toolbar icons (16x16 paths)
 const icons = {
   bold:        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5h4.5a2.5 2.5 0 0 1 0 5H4zm0 5h5a2.5 2.5 0 0 1 0 5H4z"/></svg>,
@@ -154,7 +146,7 @@ export default function Ribbon({ editor, fileType }: RibbonProps) {
         <div className="ribbon-group">
           <input type="color" className="ribbon-color-input" title="Text Color"
             onChange={(e) => run((ed) => ed.chain().setColor(e.target.value).run())}
-            value={editor.getAttributes('textStyle').color || '#ffffff'} />
+            value={editor.getAttributes('textStyle').color || '#d4d4d4'} />
         </div>
         <div className="ribbon-divider" />
 

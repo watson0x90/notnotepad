@@ -77,7 +77,10 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
           const edit = new vscode.WorkspaceEdit();
           edit.replace(
             document.uri,
-            new vscode.Range(0, 0, document.lineCount, 0),
+            new vscode.Range(
+              document.positionAt(0),
+              document.positionAt(document.getText().length)
+            ),
             newContent
           );
           skipUpdateCount++;

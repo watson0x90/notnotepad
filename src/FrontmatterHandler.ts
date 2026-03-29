@@ -27,7 +27,9 @@ export class FrontmatterHandler {
     if (frontmatter === null) {
       return body;
     }
+    // Detect the line ending used in the original frontmatter and preserve it
+    const eol = frontmatter.includes('\r\n') ? '\r\n' : '\n';
     // Re-insert the newline that extract stripped (only when body is non-empty)
-    return body.length > 0 ? frontmatter + '\n' + body : frontmatter;
+    return body.length > 0 ? frontmatter + eol + body : frontmatter;
   }
 }

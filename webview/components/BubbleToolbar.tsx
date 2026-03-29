@@ -36,6 +36,7 @@ export default function BubbleToolbar({ editor }: BubbleToolbarProps) {
           if (url) {
             editor.chain().focus().unsetLink().run();
           } else {
+            // TODO: replace window.prompt with a proper popover before re-enabling BubbleToolbar
             const href = window.prompt('URL:');
             if (href) editor.chain().focus().setLink({ href }).run();
           }
