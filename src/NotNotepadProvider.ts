@@ -37,7 +37,7 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
     webview.html = this.getHtmlForWebview(webview);
 
     const fileType = document.uri.fsPath.endsWith('.md') ? 'md' : 'txt';
-    let skipNextUpdate = false;
+    let skipUpdateCount = 0;
     let storedFrontmatter: string | null = null;
 
     // Extract frontmatter on first load
@@ -80,7 +80,7 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
             new vscode.Range(0, 0, document.lineCount, 0),
             newContent
           );
-          skipNextUpdate = true;
+          skipUpdateCount++;
           await vscode.workspace.applyEdit(edit);
           break;
         }
@@ -138,8 +138,8 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
       if (e.document.uri.toString() !== document.uri.toString()) {
         return;
       }
-      if (skipNextUpdate) {
-        skipNextUpdate = false;
+      if (skipUpdateCount > 0) {
+        skipUpdateCount--;
         return;
       }
       let content = document.getText();
@@ -179,8 +179,8 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
 
   private getHtmlForWebview(webview: vscode.Webview): string {
     const distUri = vscode.Uri.joinPath(this.context.extensionUri, 'dist', 'webview');
-    const scriptUri = webview.asWebviewUri(vscode.Uri.joinPath(distUri, 'assets', 'main.js'));
-    const styleUri = webview.asWebviewUri(vscode.Uri.joinPath(distUri, 'assets', 'main.css'));
+    const scriptUri = webview.asWebviewUri(vscode.Uri.joinPath(distUri, 'assets', 'index.js'));
+    const styleUri = webview.asWebviewUri(vscode.Uri.joinPath(distUri, 'assets', 'index.css'));
 
     const nonce = getNonce();
 

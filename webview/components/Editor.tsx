@@ -23,8 +23,6 @@ import TaskList from '@tiptap/extension-task-list';
 import TaskItem from '@tiptap/extension-task-item';
 import { Color } from '@tiptap/extension-color';
 import { TextStyle } from '@tiptap/extension-text-style';
-import { Details } from '@tiptap/extension-details';
-import BubbleToolbar from './BubbleToolbar';
 import '../styles/editor.css';
 
 function textToHtml(text: string): string {
@@ -82,7 +80,6 @@ const baseExtensions = [
   }),
   TextStyle,
   Color,
-  Details,
 ];
 
 export default function Editor({ content, fileType, onEdit, onEditorReady }: EditorProps) {
@@ -167,19 +164,22 @@ export default function Editor({ content, fileType, onEdit, onEditorReady }: Edi
     return () => window.removeEventListener('keydown', handleKeydown);
   }, [editor, fileType, onEdit]);
 
-  // Cleanup debounce timer
+  // Flush debounce on unmount to prevent data loss
   useEffect(() => {
     return () => {
-      if (debounceTimer.current) {
+      if (debounceTimer.current && editor && !editor.isDestroyed) {
         clearTimeout(debounceTimer.current);
+        const output = fileType === 'md'
+          ? editor.getMarkdown()
+          : editor.getText();
+        onEdit(output);
       }
     };
-  }, []);
+  }, [editor, fileType, onEdit]);
 
   return (
     <div className="editor-container">
       <EditorContent editor={editor} />
-      {editor && <BubbleToolbar editor={editor} />}
     </div>
   );
 }

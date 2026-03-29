@@ -44,7 +44,6 @@ const icons = {
   alignRight:  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><line x1="2" y1="3" x2="14" y2="3"/><line x1="6" y1="6.5" x2="14" y2="6.5"/><line x1="2" y1="10" x2="14" y2="10"/><line x1="6" y1="13.5" x2="14" y2="13.5"/></svg>,
   alignJustify:<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><line x1="2" y1="3" x2="14" y2="3"/><line x1="2" y1="6.5" x2="14" y2="6.5"/><line x1="2" y1="10" x2="14" y2="10"/><line x1="2" y1="13.5" x2="14" y2="13.5"/></svg>,
   taskList:    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3"><rect x="1.5" y="2" width="3" height="3" rx="0.5"/><rect x="1.5" y="6.5" width="3" height="3" rx="0.5"/><rect x="1.5" y="11" width="3" height="3" rx="0.5"/><line x1="7" y1="3.5" x2="14" y2="3.5"/><line x1="7" y1="8" x2="14" y2="8"/><line x1="7" y1="12.5" x2="14" y2="12.5"/><polyline points="2.2,3.8 3,4.5 4,2.8" strokeWidth="1.2"/></svg>,
-  details:     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3"><polygon points="4,3 12,8 4,13"/><line x1="2" y1="15" x2="14" y2="15"/></svg>,
   undo:        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 7h7a3 3 0 0 1 0 6H8"/><polyline points="6,4 3,7 6,10"/></svg>,
   redo:        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M13 7H6a3 3 0 0 0 0 6h2"/><polyline points="10,4 13,7 10,10"/></svg>,
 };
@@ -127,7 +126,6 @@ export default function Ribbon({ editor, fileType }: RibbonProps) {
           <button className={`ribbon-btn ${state.taskList ? 'active' : ''}`} title="Task List" onClick={() => run((e) => e.chain().toggleTaskList().run())}>{icons.taskList}</button>
           <button className={`ribbon-btn ${state.blockquote ? 'active' : ''}`} title="Blockquote" onClick={() => run((e) => e.chain().toggleBlockquote().run())}>{icons.blockquote}</button>
           <button className="ribbon-btn" title="Horizontal Rule" onClick={() => run((e) => e.chain().setHorizontalRule().run())}>{icons.hrule}</button>
-          <button className="ribbon-btn" title="Details / Collapsible" onClick={() => run((e) => e.chain().setDetails().run())}>{icons.details}</button>
         </div>
         <div className="ribbon-divider" />
 
