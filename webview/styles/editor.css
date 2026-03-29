@@ -125,3 +125,154 @@
 .editor-container .tiptap ::selection {
   background: var(--vscode-editor-selectionBackground);
 }
+
+/* Task list */
+.editor-container .tiptap ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0;
+}
+
+.editor-container .tiptap ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.editor-container .tiptap ul[data-type="taskList"] li label {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.editor-container .tiptap ul[data-type="taskList"] li input[type="checkbox"] {
+  cursor: pointer;
+  accent-color: var(--vscode-button-background);
+}
+
+.editor-container .tiptap ul[data-type="taskList"] li[data-checked="true"] > div > p {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+/* Placeholder */
+.editor-container .tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--vscode-input-placeholderForeground, #888);
+  pointer-events: none;
+  height: 0;
+}
+
+/* Details / Collapsible */
+.editor-container .tiptap details {
+  border: 1px solid var(--vscode-editorGroup-border);
+  border-radius: 4px;
+  padding: 8px;
+  margin: 0.5em 0;
+}
+
+.editor-container .tiptap details summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 4px 0;
+}
+
+/* Bubble toolbar */
+.bubble-toolbar {
+  display: flex;
+  background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+  border: 1px solid var(--vscode-editorWidget-border, var(--vscode-editorGroup-border));
+  border-radius: 6px;
+  padding: 4px;
+  gap: 2px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+
+.bubble-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--vscode-foreground);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bubble-btn:hover {
+  background: var(--vscode-toolbar-hoverBackground);
+}
+
+.bubble-btn.active {
+  background: var(--vscode-toolbar-activeBackground);
+  color: var(--vscode-button-foreground);
+}
+
+/* Syntax highlighting (lowlight / highlight.js) — VS Code theme-aware */
+.editor-container .tiptap pre code .hljs-comment,
+.editor-container .tiptap pre code .hljs-quote {
+  color: var(--vscode-editorLineNumber-foreground, #6a9955);
+  font-style: italic;
+}
+
+.editor-container .tiptap pre code .hljs-keyword,
+.editor-container .tiptap pre code .hljs-selector-tag,
+.editor-container .tiptap pre code .hljs-built_in,
+.editor-container .tiptap pre code .hljs-literal {
+  color: var(--vscode-debugTokenExpression-name, #569cd6);
+}
+
+.editor-container .tiptap pre code .hljs-string,
+.editor-container .tiptap pre code .hljs-doctag,
+.editor-container .tiptap pre code .hljs-regexp {
+  color: var(--vscode-debugTokenExpression-string, #ce9178);
+}
+
+.editor-container .tiptap pre code .hljs-number,
+.editor-container .tiptap pre code .hljs-literal {
+  color: var(--vscode-debugTokenExpression-number, #b5cea8);
+}
+
+.editor-container .tiptap pre code .hljs-title,
+.editor-container .tiptap pre code .hljs-section,
+.editor-container .tiptap pre code .hljs-selector-id {
+  color: var(--vscode-symbolIcon-functionForeground, #dcdcaa);
+}
+
+.editor-container .tiptap pre code .hljs-type,
+.editor-container .tiptap pre code .hljs-class .hljs-title {
+  color: var(--vscode-symbolIcon-classForeground, #4ec9b0);
+}
+
+.editor-container .tiptap pre code .hljs-attr,
+.editor-container .tiptap pre code .hljs-attribute {
+  color: var(--vscode-debugTokenExpression-name, #9cdcfe);
+}
+
+.editor-container .tiptap pre code .hljs-variable,
+.editor-container .tiptap pre code .hljs-template-variable,
+.editor-container .tiptap pre code .hljs-params {
+  color: var(--vscode-debugTokenExpression-value, #9cdcfe);
+}
+
+.editor-container .tiptap pre code .hljs-meta,
+.editor-container .tiptap pre code .hljs-tag {
+  color: var(--vscode-editorInfo-foreground, #808080);
+}
+
+.editor-container .tiptap pre code .hljs-name,
+.editor-container .tiptap pre code .hljs-selector-class {
+  color: var(--vscode-symbolIcon-colorForeground, #d7ba7d);
+}
+
+.editor-container .tiptap pre code .hljs-deletion {
+  color: #f44747;
+}
+
+.editor-container .tiptap pre code .hljs-addition {
+  color: #73c991;
+}

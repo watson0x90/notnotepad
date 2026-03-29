@@ -2,19 +2,17 @@
   flex-shrink: 0;
   background: var(--vscode-editorGroupHeader-tabsBackground);
   border-bottom: 1px solid var(--vscode-editorGroup-border);
-  padding: 4px 8px;
+  padding: 4px 0;
   user-select: none;
 }
 
 .ribbon-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 2px;
-  height: 32px;
-}
-
-.ribbon-row + .ribbon-row {
-  margin-top: 2px;
+  min-height: 32px;
+  padding: 0 6px;
 }
 
 .ribbon-group {
@@ -31,9 +29,7 @@
   margin: 0 6px;
 }
 
-.ribbon-spacer {
-  flex: 1;
-}
+/* ribbon-spacer removed — single-row wrapping layout */
 
 .ribbon-btn {
   display: inline-flex;
@@ -179,5 +175,19 @@
 }
 
 .table-picker-cell:hover {
+  border-color: var(--vscode-focusBorder);
+}
+
+.ribbon-color-input {
+  width: 28px;
+  height: 28px;
+  padding: 2px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ribbon-color-input:hover {
   border-color: var(--vscode-focusBorder);
 }

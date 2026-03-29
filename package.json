@@ -6,7 +6,9 @@
   "engines": {
     "vscode": "^1.85.0"
   },
-  "categories": ["Other"],
+  "categories": [
+    "Other"
+  ],
   "main": "./dist/extension.js",
   "contributes": {
     "customEditors": [
@@ -14,8 +16,12 @@
         "viewType": "notnotepad.editor",
         "displayName": "NotNotepad",
         "selector": [
-          { "filenamePattern": "*.md" },
-          { "filenamePattern": "*.txt" }
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.txt"
+          }
         ],
         "priority": "default"
       }
@@ -45,33 +51,46 @@
     "@types/react": "^18.2.48",
     "@types/react-dom": "^18.2.18",
     "@types/vscode": "^1.85.0",
+    "@vitejs/plugin-react": "^4.2.1",
     "@vscode/test-electron": "^2.3.9",
     "@vscode/vsce": "^2.22.0",
     "concurrently": "^8.2.2",
     "esbuild": "^0.20.0",
     "typescript": "^5.3.3",
     "vite": "^5.0.12",
-    "@vitejs/plugin-react": "^4.2.1",
     "vitest": "^1.2.2"
   },
   "dependencies": {
     "@tiptap/core": "^3.21.0",
-    "@tiptap/react": "^3.21.0",
-    "@tiptap/pm": "^3.21.0",
-    "@tiptap/starter-kit": "^3.21.0",
-    "@tiptap/markdown": "^3.21.0",
-    "@tiptap/extension-underline": "^3.21.0",
-    "@tiptap/extension-link": "^3.21.0",
+    "@tiptap/extension-character-count": "^3.21.0",
+    "@tiptap/extension-code-block-lowlight": "^3.21.0",
+    "@tiptap/extension-color": "^3.21.0",
+    "@tiptap/extension-details": "^3.21.0",
+    "@tiptap/extension-file-handler": "^3.21.0",
+    "@tiptap/extension-highlight": "^3.21.0",
     "@tiptap/extension-image": "^3.21.0",
+    "@tiptap/extension-invisible-characters": "^3.21.0",
+    "@tiptap/extension-link": "^3.21.0",
+    "@tiptap/extension-mathematics": "^3.21.0",
+    "@tiptap/extension-placeholder": "^3.21.0",
+    "@tiptap/extension-subscript": "^3.21.0",
+    "@tiptap/extension-superscript": "^3.21.0",
     "@tiptap/extension-table": "^3.21.0",
-    "@tiptap/extension-table-row": "^3.21.0",
     "@tiptap/extension-table-cell": "^3.21.0",
     "@tiptap/extension-table-header": "^3.21.0",
+    "@tiptap/extension-table-row": "^3.21.0",
+    "@tiptap/extension-task-item": "^3.21.0",
+    "@tiptap/extension-task-list": "^3.21.0",
     "@tiptap/extension-text-align": "^3.21.0",
-    "@tiptap/extension-superscript": "^3.21.0",
-    "@tiptap/extension-subscript": "^3.21.0",
-    "@tiptap/extension-highlight": "^3.21.0",
-    "@tiptap/extension-character-count": "^3.21.0",
+    "@tiptap/extension-text-style": "^3.21.0",
+    "@tiptap/extension-typography": "^3.21.0",
+    "@tiptap/extension-underline": "^3.21.0",
+    "@tiptap/markdown": "^3.21.0",
+    "@tiptap/pm": "^3.21.0",
+    "@tiptap/react": "^3.21.0",
+    "@tiptap/starter-kit": "^3.21.0",
+    "katex": "^0.16.44",
+    "lowlight": "^3.3.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0"
   }

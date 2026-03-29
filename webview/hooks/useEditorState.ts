@@ -17,6 +17,7 @@ export interface EditorState {
   blockquote: boolean;
   codeBlock: boolean;
   table: boolean;
+  taskList: boolean;
   textAlign: 'left' | 'center' | 'right' | 'justify';
   canUndo: boolean;
   canRedo: boolean;
@@ -26,7 +27,7 @@ const defaultState: EditorState = {
   bold: false, italic: false, underline: false, strike: false,
   code: false, superscript: false, subscript: false, highlight: false,
   link: false, heading: false, bulletList: false, orderedList: false,
-  blockquote: false, codeBlock: false, table: false,
+  blockquote: false, codeBlock: false, table: false, taskList: false,
   textAlign: 'left', canUndo: false, canRedo: false,
 };
 
@@ -60,6 +61,7 @@ export function useEditorState(editor: Editor | null): EditorState {
       blockquote: editor.isActive('blockquote'),
       codeBlock: editor.isActive('codeBlock'),
       table: editor.isActive('table'),
+      taskList: editor.isActive('taskList'),
       textAlign: alignAttrs as EditorState['textAlign'],
       canUndo: editor.can().undo(),
       canRedo: editor.can().redo(),
