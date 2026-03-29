@@ -98,10 +98,14 @@ export default function ImageDialog({ editor, fileType, onClose }: ImageDialogPr
     if (!trimmed || !validation.valid) return;
 
     if (validation.type === 'at-shorthand') {
-      // Strip the @ prefix and send to extension host for resolution
-      const relativePath = trimmed.slice(1); // Remove @
+      // Strip the @ prefix and resolve via extension host
+      let relativePath = trimmed.slice(1); // Remove @
+      // Strip leading slash if present
       if (relativePath.startsWith('/')) {
-        const msg: WebviewMessage = { type: 'resolveImagePath', relativePath: relativePath.slice(1) };
+        relativePath = relativePath.slice(1);
+      }
+      if (relativePath) {
+        const msg: WebviewMessage = { type: 'resolveImagePath', relativePath };
         vscode.postMessage(msg);
       }
     } else if (validation.type === 'url') {
@@ -122,12 +126,16 @@ export default function ImageDialog({ editor, fileType, onClose }: ImageDialogPr
     const dirPrefix = lastSlash === -1 ? '' : pathAfterAt.slice(0, lastSlash + 1);
 
     if (entry.isDirectory) {
-      setInput('@' + dirPrefix + entry.name + '/');
+      // Navigate into the directory
+      setInput('@/' + dirPrefix + entry.name + '/');
       setShowSuggestions(false);
-      // Trigger new listing
     } else {
-      setInput('@/' + dirPrefix + entry.name);
-      setShowSuggestions(false);
+      // Image file selected — resolve and insert immediately
+      const relativePath = dirPrefix + entry.name;
+      const msg: WebviewMessage = { type: 'resolveImagePath', relativePath };
+      vscode.postMessage(msg);
+      // Dialog will close when imageInserted response arrives
+      return;
     }
     inputRef.current?.focus();
   };
