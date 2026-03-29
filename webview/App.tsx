@@ -1,6 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { getVsCodeApi } from './lib/vscodeApi';
 import type { ExtensionMessage, WebviewMessage } from '@shared/protocol';
+import Editor from './components/Editor';
+import Ribbon from './components/Ribbon';
+import TxtBanner from './components/TxtBanner';
+import type { Editor as TiptapEditor } from '@tiptap/react';
+import './styles/editor.css';
 
 const vscode = getVsCodeApi();
 
@@ -8,6 +13,7 @@ export default function App() {
   const [content, setContent] = useState<string>('');
   const [fileType, setFileType] = useState<'md' | 'txt'>('md');
   const [ready, setReady] = useState(false);
+  const [editorInstance, setEditorInstance] = useState<TiptapEditor | null>(null);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent<ExtensionMessage>) => {
@@ -21,18 +27,11 @@ export default function App() {
         case 'update':
           setContent(msg.content);
           break;
-        case 'theme':
-          // Theme handled by VS Code CSS classes on body
-          break;
-        case 'imageInserted':
-          // Will be handled by Editor component via ref
-          break;
       }
     };
 
     window.addEventListener('message', handleMessage);
 
-    // Signal ready to extension host
     const readyMsg: WebviewMessage = { type: 'ready' };
     vscode.postMessage(readyMsg);
 
@@ -45,15 +44,34 @@ export default function App() {
   }, []);
 
   if (!ready) {
-    return <div className="loading">Loading...</div>;
+    return (
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        height: '100vh',
+        color: 'var(--vscode-foreground)',
+      }}>
+        Loading...
+      </div>
+    );
   }
 
   return (
-    <div className="notnotepad">
-      <div className="editor-placeholder">
-        <p>NotNotepad — {fileType.toUpperCase()} mode</p>
-        <p>Content length: {content.length}</p>
-      </div>
+    <div className="notnotepad" style={{
+      display: 'flex',
+      flexDirection: 'column',
+      height: '100vh',
+      overflow: 'hidden',
+    }}>
+      <Ribbon editor={editorInstance} fileType={fileType} />
+      {fileType === 'txt' && <TxtBanner />}
+      <Editor
+        content={content}
+        fileType={fileType}
+        onEdit={handleEdit}
+        onEditorReady={setEditorInstance}
+      />
     </div>
   );
 }
