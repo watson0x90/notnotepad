@@ -1,0 +1,211 @@
+import * as vscode from 'vscode';
+import { FrontmatterHandler } from './FrontmatterHandler';
+import { ImageHandler } from './ImageHandler';
+import type { ExtensionMessage, WebviewMessage } from './shared/protocol';
+import { isWebviewMessage } from './shared/protocol';
+
+export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
+  private static readonly viewType = 'notnotepad.editor';
+
+  constructor(private readonly context: vscode.ExtensionContext) {}
+
+  static register(context: vscode.ExtensionContext): vscode.Disposable {
+    const provider = new NotNotepadProvider(context);
+    return vscode.window.registerCustomEditorProvider(
+      NotNotepadProvider.viewType,
+      provider,
+      {
+        webviewOptions: { retainContextWhenHidden: true },
+        supportsMultipleEditorsPerDocument: true,
+      }
+    );
+  }
+
+  resolveCustomTextEditor(
+    document: vscode.TextDocument,
+    webviewPanel: vscode.WebviewPanel,
+    _token: vscode.CancellationToken
+  ): void {
+    const webview = webviewPanel.webview;
+    webview.options = {
+      enableScripts: true,
+      localResourceRoots: [
+        vscode.Uri.joinPath(this.context.extensionUri, 'dist', 'webview'),
+      ],
+    };
+
+    webview.html = this.getHtmlForWebview(webview);
+
+    const fileType = document.uri.fsPath.endsWith('.md') ? 'md' : 'txt';
+    let skipNextUpdate = false;
+    let storedFrontmatter: string | null = null;
+
+    // Extract frontmatter on first load
+    if (fileType === 'md') {
+      const { frontmatter } = FrontmatterHandler.extract(document.getText());
+      storedFrontmatter = frontmatter;
+    }
+
+    const sendInit = () => {
+      let content = document.getText();
+      if (fileType === 'md' && storedFrontmatter !== null) {
+        const { body } = FrontmatterHandler.extract(content);
+        content = body;
+      }
+      const msg: ExtensionMessage = { type: 'init', content, fileType };
+      webview.postMessage(msg);
+    };
+
+    // Listen for webview messages
+    const messageDisposable = webview.onDidReceiveMessage(async (msg: unknown) => {
+      if (!isWebviewMessage(msg)) {
+        return;
+      }
+      const message = msg as WebviewMessage;
+
+      switch (message.type) {
+        case 'ready':
+          sendInit();
+          break;
+
+        case 'edit': {
+          let newContent = message.content;
+          if (fileType === 'md') {
+            newContent = FrontmatterHandler.restore(storedFrontmatter, newContent);
+          }
+
+          const edit = new vscode.WorkspaceEdit();
+          edit.replace(
+            document.uri,
+            new vscode.Range(0, 0, document.lineCount, 0),
+            newContent
+          );
+          skipNextUpdate = true;
+          await vscode.workspace.applyEdit(edit);
+          break;
+        }
+
+        case 'insertImage': {
+          if (message.mode === 'file') {
+            const uris = await vscode.window.showOpenDialog({
+              canSelectMany: false,
+              filters: {
+                Images: ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp'],
+              },
+            });
+            if (uris && uris.length > 0) {
+              const sourceUri = uris[0];
+              const docDir = vscode.Uri.joinPath(document.uri, '..');
+              const assetsDir = vscode.Uri.joinPath(docDir, 'assets');
+
+              try {
+                await vscode.workspace.fs.createDirectory(assetsDir);
+              } catch {
+                // Directory may already exist
+              }
+
+              const originalName = sourceUri.fsPath.split(/[/\\]/).pop() || 'image.png';
+              const newFilename = ImageHandler.generateAssetFilename(originalName);
+              const destUri = vscode.Uri.joinPath(assetsDir, newFilename);
+
+              try {
+                await vscode.workspace.fs.copy(sourceUri, destUri);
+                const relativePath = ImageHandler.computeRelativePath(
+                  docDir.fsPath,
+                  destUri.fsPath
+                );
+                const alt = ImageHandler.getAltText(originalName);
+                const response: ExtensionMessage = {
+                  type: 'imageInserted',
+                  src: relativePath,
+                  alt,
+                };
+                webview.postMessage(response);
+              } catch (err) {
+                vscode.window.showErrorMessage(
+                  `Failed to copy image: ${err instanceof Error ? err.message : 'Unknown error'}`
+                );
+              }
+            }
+          }
+          break;
+        }
+      }
+    });
+
+    // Listen for external document changes
+    const changeDisposable = vscode.workspace.onDidChangeTextDocument((e) => {
+      if (e.document.uri.toString() !== document.uri.toString()) {
+        return;
+      }
+      if (skipNextUpdate) {
+        skipNextUpdate = false;
+        return;
+      }
+      let content = document.getText();
+      if (fileType === 'md') {
+        const extracted = FrontmatterHandler.extract(content);
+        storedFrontmatter = extracted.frontmatter;
+        content = extracted.body;
+      }
+      const msg: ExtensionMessage = { type: 'update', content };
+      webview.postMessage(msg);
+    });
+
+    // Listen for theme changes
+    const themeDisposable = vscode.window.onDidChangeActiveColorTheme((theme) => {
+      let themeName: 'light' | 'dark' | 'high-contrast';
+      switch (theme.kind) {
+        case vscode.ColorThemeKind.Light:
+        case vscode.ColorThemeKind.HighContrastLight:
+          themeName = 'light';
+          break;
+        case vscode.ColorThemeKind.HighContrast:
+          themeName = 'high-contrast';
+          break;
+        default:
+          themeName = 'dark';
+      }
+      const msg: ExtensionMessage = { type: 'theme', theme: themeName };
+      webview.postMessage(msg);
+    });
+
+    webviewPanel.onDidDispose(() => {
+      messageDisposable.dispose();
+      changeDisposable.dispose();
+      themeDisposable.dispose();
+    });
+  }
+
+  private getHtmlForWebview(webview: vscode.Webview): string {
+    const distUri = vscode.Uri.joinPath(this.context.extensionUri, 'dist', 'webview');
+    const scriptUri = webview.asWebviewUri(vscode.Uri.joinPath(distUri, 'assets', 'main.js'));
+    const styleUri = webview.asWebviewUri(vscode.Uri.joinPath(distUri, 'assets', 'main.css'));
+
+    const nonce = getNonce();
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}'; img-src ${webview.cspSource} https: data:;" />
+  <link rel="stylesheet" href="${styleUri}" />
+  <title>NotNotepad</title>
+</head>
+<body>
+  <div id="root"></div>
+  <script nonce="${nonce}" src="${scriptUri}"></script>
+</body>
+</html>`;
+  }
+}
+
+function getNonce(): string {
+  let text = '';
+  const possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  for (let i = 0; i < 32; i++) {
+    text += possible.charAt(Math.floor(Math.random() * possible.length));
+  }
+  return text;
+}
