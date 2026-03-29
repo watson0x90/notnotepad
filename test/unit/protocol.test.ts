@@ -27,6 +27,11 @@ describe('ExtensionMessage type guards', () => {
     expect(isExtensionMessage(msg)).toBe(true);
   });
 
+  it('accepts valid fileList message', () => {
+    const msg = { type: 'fileList', files: [{ name: 'img.png', isDirectory: false, isImage: true }], directory: '.' };
+    expect(isExtensionMessage(msg)).toBe(true);
+  });
+
   it('rejects malformed message', () => {
     expect(isExtensionMessage({ type: 'init' })).toBe(false);
     expect(isExtensionMessage({ type: 'unknown' })).toBe(false);
@@ -49,6 +54,14 @@ describe('WebviewMessage type guards', () => {
   it('accepts valid insertImage message', () => {
     const msg: WebviewMessage = { type: 'insertImage', mode: 'file' };
     expect(isWebviewMessage(msg)).toBe(true);
+  });
+
+  it('accepts valid browseFiles message', () => {
+    expect(isWebviewMessage({ type: 'browseFiles', directory: '.' })).toBe(true);
+  });
+
+  it('accepts valid resolveImagePath message', () => {
+    expect(isWebviewMessage({ type: 'resolveImagePath', relativePath: '@/assets/img.png' })).toBe(true);
   });
 
   it('rejects malformed message', () => {

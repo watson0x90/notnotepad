@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import type { Editor } from '@tiptap/react';
 import { getVsCodeApi } from '../lib/vscodeApi';
+import { validateImagePath } from '../lib/validateImagePath';
 import type { WebviewMessage } from '@shared/protocol';
 
 interface ImageDialogProps {
@@ -9,12 +10,25 @@ interface ImageDialogProps {
   onClose: () => void;
 }
 
+interface FileEntry {
+  name: string;
+  isDirectory: boolean;
+  isImage: boolean;
+}
+
 const vscode = getVsCodeApi();
 
 export default function ImageDialog({ editor, fileType, onClose }: ImageDialogProps) {
-  const [mode, setMode] = useState<'choose' | 'url'>('choose');
-  const [url, setUrl] = useState('');
+  const [input, setInput] = useState('');
+  const [suggestions, setSuggestions] = useState<FileEntry[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [currentDir, setCurrentDir] = useState('.');
+  const [selectedIndex, setSelectedIndex] = useState(-1);
+  const inputRef = useRef<HTMLInputElement>(null);
 
+  const validation = validateImagePath(input);
+
+  // Close on outside click
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
       if (!(e.target as HTMLElement).closest('.image-dialog')) onClose();
@@ -23,33 +37,120 @@ export default function ImageDialog({ editor, fileType, onClose }: ImageDialogPr
     return () => document.removeEventListener('mousedown', handleClick);
   }, [onClose]);
 
+  // Listen for messages from extension host
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
-      if (event.data.type === 'imageInserted') {
-        editor.chain().focus().setImage({ src: event.data.src, alt: event.data.alt }).run();
+      const data = event.data;
+      if (data.type === 'imageInserted') {
+        editor.chain().focus().setImage({ src: data.src, alt: data.alt }).run();
         onClose();
+      } else if (data.type === 'fileList') {
+        setSuggestions(data.files);
+        setShowSuggestions(true);
+        setSelectedIndex(-1);
       }
     };
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
   }, [editor, onClose]);
 
-  const insertFromUrl = () => {
-    const trimmed = url.trim();
-    if (!trimmed) return;
-    let parsed: URL;
-    try {
-      parsed = new URL(trimmed);
-    } catch {
-      alert('Please enter a valid URL.');
+  // Request file listing when input changes and starts with @
+  useEffect(() => {
+    if (!input.startsWith('@')) {
+      setShowSuggestions(false);
+      setSuggestions([]);
       return;
     }
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-      alert('Only http: and https: URLs are allowed.');
+
+    const pathAfterAt = input.slice(1); // Remove @
+    // Extract directory portion
+    const lastSlash = pathAfterAt.lastIndexOf('/');
+    const dir = lastSlash === -1 ? '.' : pathAfterAt.slice(0, lastSlash) || '.';
+
+    if (dir !== currentDir || suggestions.length === 0) {
+      setCurrentDir(dir);
+      const msg: WebviewMessage = { type: 'browseFiles', directory: dir === '.' ? '.' : dir };
+      vscode.postMessage(msg);
+    }
+  }, [input]);
+
+  // Filter suggestions based on typed filename
+  const filteredSuggestions = useCallback(() => {
+    if (!input.startsWith('@')) return [];
+    const pathAfterAt = input.slice(1);
+    const lastSlash = pathAfterAt.lastIndexOf('/');
+    const filter = lastSlash === -1 ? pathAfterAt : pathAfterAt.slice(lastSlash + 1);
+
+    if (!filter) return suggestions;
+    return suggestions.filter(f => f.name.toLowerCase().startsWith(filter.toLowerCase()));
+  }, [input, suggestions])();
+
+  const insertImage = () => {
+    const trimmed = input.trim();
+    if (!trimmed || !validation.valid) return;
+
+    if (validation.type === 'at-shorthand') {
+      // Strip the @ prefix and send to extension host for resolution
+      const relativePath = trimmed.slice(1); // Remove @
+      if (relativePath.startsWith('/')) {
+        const msg: WebviewMessage = { type: 'resolveImagePath', relativePath: relativePath.slice(1) };
+        vscode.postMessage(msg);
+      }
+    } else if (validation.type === 'url') {
+      editor.chain().focus().setImage({ src: trimmed, alt: '' }).run();
+      onClose();
+    } else if (validation.type === 'relative') {
+      editor.chain().focus().setImage({ src: trimmed, alt: trimmed.split(/[/\\]/).pop()?.replace(/\.[^.]+$/, '') || '' }).run();
+      onClose();
+    } else if (validation.type === 'absolute') {
+      editor.chain().focus().setImage({ src: trimmed, alt: trimmed.split(/[/\\]/).pop()?.replace(/\.[^.]+$/, '') || '' }).run();
+      onClose();
+    }
+  };
+
+  const selectSuggestion = (entry: FileEntry) => {
+    const pathAfterAt = input.slice(1);
+    const lastSlash = pathAfterAt.lastIndexOf('/');
+    const dirPrefix = lastSlash === -1 ? '' : pathAfterAt.slice(0, lastSlash + 1);
+
+    if (entry.isDirectory) {
+      setInput('@' + dirPrefix + entry.name + '/');
+      setShowSuggestions(false);
+      // Trigger new listing
+    } else {
+      setInput('@/' + dirPrefix + entry.name);
+      setShowSuggestions(false);
+    }
+    inputRef.current?.focus();
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      onClose();
       return;
     }
-    editor.chain().focus().setImage({ src: trimmed, alt: '' }).run();
-    onClose();
+
+    if (showSuggestions && filteredSuggestions.length > 0) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setSelectedIndex(prev => Math.min(prev + 1, filteredSuggestions.length - 1));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setSelectedIndex(prev => Math.max(prev - 1, -1));
+      } else if (e.key === 'Enter' && selectedIndex >= 0) {
+        e.preventDefault();
+        selectSuggestion(filteredSuggestions[selectedIndex]);
+        return;
+      } else if (e.key === 'Tab' && selectedIndex >= 0) {
+        e.preventDefault();
+        selectSuggestion(filteredSuggestions[selectedIndex]);
+        return;
+      }
+    }
+
+    if (e.key === 'Enter' && (!showSuggestions || selectedIndex < 0)) {
+      insertImage();
+    }
   };
 
   const requestFilePicker = () => {
@@ -57,25 +158,70 @@ export default function ImageDialog({ editor, fileType, onClose }: ImageDialogPr
     vscode.postMessage(msg);
   };
 
-  if (mode === 'url') {
-    return (
-      <div className="image-dialog popover">
-        <input type="url" className="popover-input" placeholder="https://example.com/image.png"
-          value={url} onChange={(e) => setUrl(e.target.value)} autoFocus
-          onKeyDown={(e) => { if (e.key === 'Enter') insertFromUrl(); if (e.key === 'Escape') onClose(); }} />
-        <div className="popover-actions">
-          <button className="popover-btn popover-btn-primary" onClick={insertFromUrl}>Insert</button>
-          <button className="popover-btn" onClick={() => setMode('choose')}>Back</button>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="image-dialog popover">
-      <div className="popover-actions" style={{ flexDirection: 'column', gap: '6px' }}>
-        <button className="popover-btn popover-btn-primary" onClick={() => setMode('url')}>🔗 Paste URL</button>
-        <button className="popover-btn popover-btn-primary" onClick={requestFilePicker}>📁 Local File</button>
+    <div className="image-dialog popover" style={{ minWidth: '300px' }}>
+      <div style={{ marginBottom: '6px', fontSize: '12px', color: 'var(--vscode-descriptionForeground)' }}>
+        Enter URL, local path, or type <strong>@/</strong> to browse files
+      </div>
+
+      <div style={{ position: 'relative' }}>
+        <input
+          ref={inputRef}
+          type="text"
+          className="popover-input"
+          placeholder="https://... or @/assets/image.png"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={handleKeyDown}
+          autoFocus
+        />
+
+        {/* Autocomplete dropdown */}
+        {showSuggestions && filteredSuggestions.length > 0 && (
+          <div className="image-suggestions">
+            {filteredSuggestions.map((entry, i) => (
+              <div
+                key={entry.name}
+                className={`image-suggestion ${i === selectedIndex ? 'selected' : ''}`}
+                onClick={() => selectSuggestion(entry)}
+                onMouseEnter={() => setSelectedIndex(i)}
+              >
+                <span className="suggestion-icon">{entry.isDirectory ? '📁' : '🖼'}</span>
+                <span className="suggestion-name">{entry.name}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Validation warning */}
+      {validation.warning && input.trim() && (
+        <div className="image-warning">
+          ⚠ {validation.warning}
+        </div>
+      )}
+
+      {/* Path type indicator */}
+      {validation.valid && input.trim() && (
+        <div style={{ fontSize: '11px', color: 'var(--vscode-descriptionForeground)', marginTop: '4px' }}>
+          {validation.type === 'url' && '🌐 Web URL'}
+          {validation.type === 'relative' && '📄 Relative path'}
+          {validation.type === 'absolute' && '💾 Absolute path'}
+          {validation.type === 'at-shorthand' && '@ Document-relative path'}
+        </div>
+      )}
+
+      <div className="popover-actions" style={{ marginTop: '8px' }}>
+        <button
+          className="popover-btn popover-btn-primary"
+          onClick={insertImage}
+          disabled={!validation.valid || !input.trim()}
+        >
+          Insert
+        </button>
+        <button className="popover-btn" onClick={requestFilePicker}>
+          📁 Browse...
+        </button>
       </div>
     </div>
   );

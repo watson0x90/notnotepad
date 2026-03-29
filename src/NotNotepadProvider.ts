@@ -133,6 +133,57 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
           }
           break;
         }
+
+        case 'browseFiles': {
+          const docDir = vscode.Uri.joinPath(document.uri, '..');
+          const targetDir = message.directory === '.'
+            ? docDir
+            : vscode.Uri.joinPath(docDir, message.directory);
+
+          try {
+            const entries = await vscode.workspace.fs.readDirectory(targetDir);
+            const imageExtensions = ['.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp'];
+            const files = entries
+              .filter(([name, type]) => {
+                if (type === vscode.FileType.Directory) return true;
+                return imageExtensions.some(ext => name.toLowerCase().endsWith(ext));
+              })
+              .map(([name, type]) => ({
+                name,
+                isDirectory: type === vscode.FileType.Directory,
+                isImage: imageExtensions.some(ext => name.toLowerCase().endsWith(ext)),
+              }))
+              .sort((a, b) => {
+                // Directories first, then alphabetical
+                if (a.isDirectory !== b.isDirectory) return a.isDirectory ? -1 : 1;
+                return a.name.localeCompare(b.name);
+              });
+
+            webview.postMessage({ type: 'fileList', files, directory: message.directory });
+          } catch {
+            webview.postMessage({ type: 'fileList', files: [], directory: message.directory });
+          }
+          break;
+        }
+
+        case 'resolveImagePath': {
+          // resolveImagePath is for @-prefixed paths
+          // The relativePath comes without the @ prefix
+          const relativePath = message.relativePath;
+          const docDir = vscode.Uri.joinPath(document.uri, '..');
+          const sourceUri = vscode.Uri.joinPath(docDir, relativePath);
+
+          // Check if the file exists
+          try {
+            await vscode.workspace.fs.stat(sourceUri);
+            // File exists in the document's directory tree — use relative path directly
+            const alt = relativePath.split(/[/\\]/).pop()?.replace(/\.[^.]+$/, '') || 'image';
+            webview.postMessage({ type: 'imageInserted', src: './' + relativePath.replace(/\\/g, '/'), alt });
+          } catch {
+            vscode.window.showErrorMessage(`Image not found: ${relativePath}`);
+          }
+          break;
+        }
       }
     });
 
