@@ -67,27 +67,31 @@ webview/                      # Webview (React, Vite)
   App.tsx                     # Root component, state management, view mode
   main.tsx                    # React mount + error boundary
   components/
-    Editor.tsx                # Tiptap editor setup with all extensions
-    Ribbon.tsx                # Toolbar with SVG icons
-    BubbleToolbar.tsx         # Floating toolbar on text selection
-    FindReplaceBar.tsx        # Ctrl+F find and replace
-    ContextMenu.tsx           # Right-click context menu
-    StatusBar.tsx             # Word/character count + zoom
-    SourceEditor.tsx          # Raw markdown textarea
-    OutlinePanel.tsx          # Document heading outline sidebar
-    TableToolbar.tsx          # Table editing (add/remove rows/cols)
-    TxtBanner.tsx             # Plain text mode indicator
-    ImageDialog.tsx           # Image insertion (URL or file picker)
-    LinkPopover.tsx           # Link URL input
-    TablePicker.tsx           # Grid picker for table dimensions
-    EmojiPicker.tsx           # Categorized emoji grid
-    SlashCommandPopup.tsx     # / command autocomplete
-    FileBrowserPopup.tsx      # @ file browser autocomplete
-  extensions/
-    fileBrowserExtension.ts   # @ trigger via Suggestion plugin
-    fileBrowserSuggestion.ts  # Suggestion config + tippy rendering
-    slashCommandExtension.ts  # / trigger via Suggestion plugin
-    slashCommandSuggestion.ts # Suggestion config + tippy rendering
+    editor/                   # Core editor + overlays
+      Editor.tsx              # Tiptap editor setup with all extensions
+      BubbleToolbar.tsx       # Floating toolbar on text selection
+      ContextMenu.tsx         # Right-click context menu
+      FindReplaceBar.tsx      # Ctrl+F find and replace
+      TableToolbar.tsx        # Table editing (add/remove rows/cols)
+    ribbon/                   # Toolbar + popovers
+      Ribbon.tsx              # Toolbar with SVG icons
+      LinkPopover.tsx         # Link URL input
+      TablePicker.tsx         # Grid picker for table dimensions
+      ImageDialog.tsx         # Image insertion (URL or file picker)
+      EmojiPicker.tsx         # Categorized emoji grid
+    panels/                   # Side panels and bars
+      StatusBar.tsx           # Word/character count + zoom
+      TxtBanner.tsx           # Plain text mode indicator
+      OutlinePanel.tsx        # Document heading outline sidebar
+      SourceEditor.tsx        # Raw markdown textarea
+    suggestions/              # @ and / autocomplete (co-located)
+      fileBrowserExtension.ts # @ trigger via Suggestion plugin
+      fileBrowserSuggestion.ts# Suggestion config + tippy rendering
+      FileBrowserPopup.tsx    # @ file browser autocomplete popup
+      slashCommandExtension.ts# / trigger via Suggestion plugin
+      slashCommandSuggestion.ts# Suggestion config + tippy rendering
+      SlashCommandPopup.tsx   # / command autocomplete popup
+  extensions/                 # Tiptap node views only
     imageNodeView.tsx         # Custom image renderer with resize + baseUri
     codeBlockNodeView.tsx     # Language picker + Mermaid rendering
   hooks/
