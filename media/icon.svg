@@ -27,8 +27,7 @@
   <polyline points="39.5,95.5 41,97 44,93" stroke="#4FC1FF" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="48" y="93" width="32" height="3" rx="1.5" fill="#8B8E94"/>
 
-  <!-- "Not" accent mark / pen nib -->
+  <!-- 0x90 badge -->
   <circle cx="96" cy="96" r="16" fill="#4FC1FF"/>
-  <path d="M90 102l6-16 6 16" stroke="#2B2D30" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  <line x1="91.5" y1="98" x2="100.5" y2="98" stroke="#2B2D30" stroke-width="2" stroke-linecap="round"/>
+  <text x="96" y="100" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="10" font-weight="bold" fill="#2B2D30">0x90</text>
 </svg>
