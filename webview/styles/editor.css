@@ -213,6 +213,27 @@
   color: var(--vscode-button-foreground);
 }
 
+.bubble-link-input {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bubble-link-field {
+  width: 200px;
+  padding: 3px 8px;
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground, var(--vscode-foreground));
+  border: 1px solid var(--vscode-input-border, transparent);
+  border-radius: 3px;
+  font-size: 12px;
+  outline: none;
+}
+
+.bubble-link-field:focus {
+  border-color: var(--vscode-focusBorder);
+}
+
 /* Syntax highlighting (lowlight / highlight.js) — VS Code theme-aware */
 .editor-container .tiptap pre code .hljs-comment,
 .editor-container .tiptap pre code .hljs-quote {

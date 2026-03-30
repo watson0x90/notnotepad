@@ -32,6 +32,7 @@ import { textToHtml } from '../lib/textToHtml';
 import { FileBrowserExtension } from '../extensions/fileBrowserExtension';
 import { fileBrowserSuggestion } from '../extensions/fileBrowserSuggestion';
 import FloatingCommandMenu from './FloatingCommandMenu';
+import BubbleToolbar from './BubbleToolbar';
 
 interface EditorProps {
   content: string;
@@ -200,6 +201,7 @@ export default function Editor({ content, fileType, baseUri, onEdit, onEditorRea
   return (
     <div className="editor-container" onClick={handleContainerClick}>
       <EditorContent editor={editor} />
+      {editor && <BubbleToolbar editor={editor} />}
       {editor && <FloatingCommandMenu editor={editor} />}
     </div>
   );
