@@ -5,6 +5,7 @@ import LinkPopover from './LinkPopover';
 import TablePicker from './TablePicker';
 import ImageDialog from './ImageDialog';
 import EmojiPicker from './EmojiPicker';
+import ExportMenu from './ExportMenu';
 import '../../styles/ribbon.css';
 
 interface RibbonProps {
@@ -44,6 +45,7 @@ const icons = {
   alignJustify:<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><line x1="2" y1="3" x2="14" y2="3"/><line x1="2" y1="6.5" x2="14" y2="6.5"/><line x1="2" y1="10" x2="14" y2="10"/><line x1="2" y1="13.5" x2="14" y2="13.5"/></svg>,
   taskList:    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3"><rect x="1.5" y="2" width="3" height="3" rx="0.5"/><rect x="1.5" y="6.5" width="3" height="3" rx="0.5"/><rect x="1.5" y="11" width="3" height="3" rx="0.5"/><line x1="7" y1="3.5" x2="14" y2="3.5"/><line x1="7" y1="8" x2="14" y2="8"/><line x1="7" y1="12.5" x2="14" y2="12.5"/><polyline points="2.2,3.8 3,4.5 4,2.8" strokeWidth="1.2"/></svg>,
   emoji:       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3"><circle cx="8" cy="8" r="6.5"/><circle cx="5.5" cy="6.5" r="0.8" fill="currentColor" stroke="none"/><circle cx="10.5" cy="6.5" r="0.8" fill="currentColor" stroke="none"/><path d="M5.5 10c.8 1.2 2.5 1.5 3.5 1.2.5-.2.9-.5 1.2-.9" strokeLinecap="round"/></svg>,
+  exportIcon:  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M8 2v8"/><polyline points="4,6 8,2 12,6"/><path d="M2 10v3a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-3"/></svg>,
   undo:        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 7h7a3 3 0 0 1 0 6H8"/><polyline points="6,4 3,7 6,10"/></svg>,
   redo:        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M13 7H6a3 3 0 0 0 0 6h2"/><polyline points="10,4 13,7 10,10"/></svg>,
   invisibleChars: <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" stroke="none"><text x="3" y="13" fontSize="14" fontFamily="monospace">¶</text></svg>,
@@ -59,6 +61,7 @@ export default function Ribbon({ editor, fileType, viewMode, onViewModeChange, s
   const [showTablePicker, setShowTablePicker] = useState(false);
   const [showImageDialog, setShowImageDialog] = useState(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [showExportMenu, setShowExportMenu] = useState(false);
 
   const run = useCallback(
     (command: (e: Editor) => void) => {
@@ -175,6 +178,15 @@ export default function Ribbon({ editor, fileType, viewMode, onViewModeChange, s
         <div className="ribbon-group">
           <button className="ribbon-btn" title="Undo (Ctrl+Z)" disabled={!state.canUndo} onClick={() => run((e) => e.chain().undo().run())}>{icons.undo}</button>
           <button className="ribbon-btn" title="Redo (Ctrl+Shift+Z)" disabled={!state.canRedo} onClick={() => run((e) => e.chain().redo().run())}>{icons.redo}</button>
+        </div>
+        <div className="ribbon-divider" />
+
+        {/* Export */}
+        <div className="ribbon-group" style={{ position: 'relative' }}>
+          <button className="ribbon-btn" title="Export" onClick={() => setShowExportMenu(!showExportMenu)}>
+            {icons.exportIcon}
+          </button>
+          {showExportMenu && editor && <ExportMenu editor={editor} onClose={() => setShowExportMenu(false)} />}
         </div>
         <div className="ribbon-divider" />
 
