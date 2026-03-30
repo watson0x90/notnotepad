@@ -7,6 +7,7 @@ import TxtBanner from './components/TxtBanner';
 import StatusBar from './components/StatusBar';
 import SourceEditor from './components/SourceEditor';
 import FindReplaceBar from './components/FindReplaceBar';
+import OutlinePanel from './components/OutlinePanel';
 import type { Editor as TiptapEditor } from '@tiptap/react';
 import './styles/editor.css';
 
@@ -24,6 +25,7 @@ export default function App() {
   const [showFindBar, setShowFindBar] = useState(false);
   const [showReplace, setShowReplace] = useState(false);
   const [fontSize, setFontSize] = useState(14);
+  const [showOutline, setShowOutline] = useState(false);
 
   // Refs to avoid stale closures
   const editorRef = useRef<TiptapEditor | null>(null);
@@ -174,6 +176,7 @@ export default function App() {
   }, []);
 
   const handleToggleInvisible = useCallback(() => setShowInvisible(prev => !prev), []);
+  const handleToggleOutline = useCallback(() => setShowOutline(prev => !prev), []);
 
   const handleViewModeChange = useCallback((newMode: 'rich' | 'source' | 'split') => {
     hasUserChangedView.current = true;
@@ -267,6 +270,8 @@ export default function App() {
         onViewModeChange={handleViewModeChange}
         showInvisible={showInvisible}
         onToggleInvisible={handleToggleInvisible}
+        showOutline={showOutline}
+        onToggleOutline={handleToggleOutline}
       />
       {fileType === 'txt' && <TxtBanner />}
       {showFindBar && editorInstance && (
@@ -283,6 +288,9 @@ export default function App() {
         flex: 1,
         overflow: 'hidden',
       }}>
+        {/* Outline panel */}
+        {editorInstance && <OutlinePanel editor={editorInstance} visible={showOutline} />}
+
         {/* Source editor pane */}
         {showSourceEditor && (
           <SourceEditor

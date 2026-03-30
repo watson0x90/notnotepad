@@ -27,12 +27,24 @@
         "viewType": "notnotepad.editor",
         "displayName": "NotNotepad",
         "selector": [
-          { "filenamePattern": "*.md" },
-          { "filenamePattern": "*.mdx" },
-          { "filenamePattern": "*.markdown" },
-          { "filenamePattern": "*.mdown" },
-          { "filenamePattern": "*.mkd" },
-          { "filenamePattern": "*.txt" }
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.mdx"
+          },
+          {
+            "filenamePattern": "*.markdown"
+          },
+          {
+            "filenamePattern": "*.mdown"
+          },
+          {
+            "filenamePattern": "*.mkd"
+          },
+          {
+            "filenamePattern": "*.txt"
+          }
         ],
         "priority": "default"
       }
@@ -42,7 +54,11 @@
       "properties": {
         "notnotepad.defaultViewMode": {
           "type": "string",
-          "enum": ["rich", "source", "split"],
+          "enum": [
+            "rich",
+            "source",
+            "split"
+          ],
           "default": "rich",
           "description": "Default view mode when opening files"
         },
@@ -86,25 +102,101 @@
       }
     ],
     "keybindings": [
-      { "key": "ctrl+a", "command": "notnotepad.keyboard.selectAll", "when": "activeCustomEditorId == 'notnotepad.editor'" },
-      { "key": "ctrl+c", "command": "notnotepad.keyboard.copy", "when": "activeCustomEditorId == 'notnotepad.editor'" },
-      { "key": "ctrl+x", "command": "notnotepad.keyboard.cut", "when": "activeCustomEditorId == 'notnotepad.editor'" },
-      { "key": "ctrl+v", "command": "notnotepad.keyboard.paste", "when": "activeCustomEditorId == 'notnotepad.editor'" },
-      { "key": "ctrl+z", "command": "notnotepad.keyboard.undo", "when": "activeCustomEditorId == 'notnotepad.editor'" },
-      { "key": "ctrl+shift+z", "command": "notnotepad.keyboard.redo", "when": "activeCustomEditorId == 'notnotepad.editor'" },
-      { "key": "ctrl+y", "command": "notnotepad.keyboard.redo", "when": "activeCustomEditorId == 'notnotepad.editor'" },
-      { "key": "ctrl+b", "command": "notnotepad.keyboard.bold", "when": "activeCustomEditorId == 'notnotepad.editor'" },
-      { "key": "ctrl+i", "command": "notnotepad.keyboard.italic", "when": "activeCustomEditorId == 'notnotepad.editor'" },
-      { "key": "ctrl+u", "command": "notnotepad.keyboard.underline", "when": "activeCustomEditorId == 'notnotepad.editor'" },
-      { "key": "ctrl+e", "command": "notnotepad.keyboard.code", "when": "activeCustomEditorId == 'notnotepad.editor'" },
-      { "key": "ctrl+shift+x", "command": "notnotepad.keyboard.strike", "when": "activeCustomEditorId == 'notnotepad.editor'" },
-      { "key": "tab", "command": "notnotepad.keyboard.tab", "when": "activeCustomEditorId == 'notnotepad.editor'" },
-      { "key": "shift+tab", "command": "notnotepad.keyboard.shiftTab", "when": "activeCustomEditorId == 'notnotepad.editor'" },
-      { "key": "ctrl+f", "command": "notnotepad.keyboard.find", "when": "activeCustomEditorId == 'notnotepad.editor'" },
-      { "key": "ctrl+h", "command": "notnotepad.keyboard.replace", "when": "activeCustomEditorId == 'notnotepad.editor'" },
-      { "key": "ctrl+=", "command": "notnotepad.keyboard.zoomIn", "when": "activeCustomEditorId == 'notnotepad.editor'" },
-      { "key": "ctrl+-", "command": "notnotepad.keyboard.zoomOut", "when": "activeCustomEditorId == 'notnotepad.editor'" },
-      { "key": "ctrl+0", "command": "notnotepad.keyboard.zoomReset", "when": "activeCustomEditorId == 'notnotepad.editor'" }
+      {
+        "key": "ctrl+a",
+        "command": "notnotepad.keyboard.selectAll",
+        "when": "activeCustomEditorId == 'notnotepad.editor'"
+      },
+      {
+        "key": "ctrl+c",
+        "command": "notnotepad.keyboard.copy",
+        "when": "activeCustomEditorId == 'notnotepad.editor'"
+      },
+      {
+        "key": "ctrl+x",
+        "command": "notnotepad.keyboard.cut",
+        "when": "activeCustomEditorId == 'notnotepad.editor'"
+      },
+      {
+        "key": "ctrl+v",
+        "command": "notnotepad.keyboard.paste",
+        "when": "activeCustomEditorId == 'notnotepad.editor'"
+      },
+      {
+        "key": "ctrl+z",
+        "command": "notnotepad.keyboard.undo",
+        "when": "activeCustomEditorId == 'notnotepad.editor'"
+      },
+      {
+        "key": "ctrl+shift+z",
+        "command": "notnotepad.keyboard.redo",
+        "when": "activeCustomEditorId == 'notnotepad.editor'"
+      },
+      {
+        "key": "ctrl+y",
+        "command": "notnotepad.keyboard.redo",
+        "when": "activeCustomEditorId == 'notnotepad.editor'"
+      },
+      {
+        "key": "ctrl+b",
+        "command": "notnotepad.keyboard.bold",
+        "when": "activeCustomEditorId == 'notnotepad.editor'"
+      },
+      {
+        "key": "ctrl+i",
+        "command": "notnotepad.keyboard.italic",
+        "when": "activeCustomEditorId == 'notnotepad.editor'"
+      },
+      {
+        "key": "ctrl+u",
+        "command": "notnotepad.keyboard.underline",
+        "when": "activeCustomEditorId == 'notnotepad.editor'"
+      },
+      {
+        "key": "ctrl+e",
+        "command": "notnotepad.keyboard.code",
+        "when": "activeCustomEditorId == 'notnotepad.editor'"
+      },
+      {
+        "key": "ctrl+shift+x",
+        "command": "notnotepad.keyboard.strike",
+        "when": "activeCustomEditorId == 'notnotepad.editor'"
+      },
+      {
+        "key": "tab",
+        "command": "notnotepad.keyboard.tab",
+        "when": "activeCustomEditorId == 'notnotepad.editor'"
+      },
+      {
+        "key": "shift+tab",
+        "command": "notnotepad.keyboard.shiftTab",
+        "when": "activeCustomEditorId == 'notnotepad.editor'"
+      },
+      {
+        "key": "ctrl+f",
+        "command": "notnotepad.keyboard.find",
+        "when": "activeCustomEditorId == 'notnotepad.editor'"
+      },
+      {
+        "key": "ctrl+h",
+        "command": "notnotepad.keyboard.replace",
+        "when": "activeCustomEditorId == 'notnotepad.editor'"
+      },
+      {
+        "key": "ctrl+=",
+        "command": "notnotepad.keyboard.zoomIn",
+        "when": "activeCustomEditorId == 'notnotepad.editor'"
+      },
+      {
+        "key": "ctrl+-",
+        "command": "notnotepad.keyboard.zoomOut",
+        "when": "activeCustomEditorId == 'notnotepad.editor'"
+      },
+      {
+        "key": "ctrl+0",
+        "command": "notnotepad.keyboard.zoomReset",
+        "when": "activeCustomEditorId == 'notnotepad.editor'"
+      }
     ]
   },
   "scripts": {
@@ -169,6 +261,7 @@
     "@tiptap/suggestion": "^3.21.0",
     "katex": "^0.16.44",
     "lowlight": "^3.3.0",
+    "mermaid": "^11.13.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "tippy.js": "^6.3.7"

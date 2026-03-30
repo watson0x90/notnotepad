@@ -14,6 +14,8 @@ interface RibbonProps {
   onViewModeChange: (mode: 'rich' | 'source' | 'split') => void;
   showInvisible: boolean;
   onToggleInvisible: () => void;
+  showOutline: boolean;
+  onToggleOutline: () => void;
 }
 
 // Standard toolbar icons (16x16 paths)
@@ -48,9 +50,10 @@ const icons = {
   viewRich:    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><line x1="4" y1="6" x2="12" y2="6"/><line x1="4" y1="9" x2="10" y2="9"/></svg>,
   viewSource:  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><polyline points="5,6 3,8 5,10"/><polyline points="11,6 13,8 11,10"/></svg>,
   viewSplit:   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><line x1="8" y1="2.5" x2="8" y2="13.5"/></svg>,
+  outline:     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3"><line x1="2" y1="3" x2="14" y2="3"/><line x1="4" y1="6.5" x2="14" y2="6.5"/><line x1="4" y1="10" x2="14" y2="10"/><line x1="2" y1="13.5" x2="14" y2="13.5"/></svg>,
 };
 
-export default function Ribbon({ editor, fileType, viewMode, onViewModeChange, showInvisible, onToggleInvisible }: RibbonProps) {
+export default function Ribbon({ editor, fileType, viewMode, onViewModeChange, showInvisible, onToggleInvisible, showOutline, onToggleOutline }: RibbonProps) {
   const state = useEditorState(editor);
   const [showLinkPopover, setShowLinkPopover] = useState(false);
   const [showTablePicker, setShowTablePicker] = useState(false);
@@ -187,6 +190,7 @@ export default function Ribbon({ editor, fileType, viewMode, onViewModeChange, s
 
         {/* View Mode */}
         <div className="ribbon-group">
+          <button className={`ribbon-btn ${showOutline ? 'active' : ''}`} title="Toggle Outline" onClick={onToggleOutline}>{icons.outline}</button>
           <button className={`ribbon-btn ${viewMode === 'rich' ? 'active' : ''}`} title="Rich Editor" onClick={() => onViewModeChange('rich')}>{icons.viewRich}</button>
           <button className={`ribbon-btn ${viewMode === 'source' ? 'active' : ''}`} title="Source View" onClick={() => onViewModeChange('source')}>{icons.viewSource}</button>
           <button className={`ribbon-btn ${viewMode === 'split' ? 'active' : ''}`} title="Split View" onClick={() => onViewModeChange('split')}>{icons.viewSplit}</button>
