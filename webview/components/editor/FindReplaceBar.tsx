@@ -13,6 +13,8 @@ export default function FindReplaceBar({ editor, showReplace, onClose }: FindRep
   const [matchCount, setMatchCount] = useState(0);
   const [currentMatch, setCurrentMatch] = useState(0);
   const [caseSensitive, setCaseSensitive] = useState(false);
+  const [useRegex, setUseRegex] = useState(false);
+  const [wholeWord, setWholeWord] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -28,21 +30,45 @@ export default function FindReplaceBar({ editor, showReplace, onClose }: FindRep
     }
 
     const text = editor.state.doc.textContent;
-    const search = caseSensitive ? searchTerm : searchTerm.toLowerCase();
-    const content = caseSensitive ? text : text.toLowerCase();
     const matches: number[] = [];
-    let pos = 0;
 
-    while (true) {
-      const idx = content.indexOf(search, pos);
-      if (idx === -1) break;
-      matches.push(idx);
-      pos = idx + 1;
+    if (useRegex) {
+      try {
+        const flags = caseSensitive ? 'g' : 'gi';
+        const regex = new RegExp(searchTerm, flags);
+        let match;
+        while ((match = regex.exec(text)) !== null) {
+          matches.push(match.index);
+          if (match.index === regex.lastIndex) regex.lastIndex++; // prevent infinite loop on zero-width
+        }
+      } catch {
+        // Invalid regex — show 0 matches, don't crash
+        setMatchCount(0);
+        setCurrentMatch(0);
+        return [];
+      }
+    } else if (wholeWord) {
+      const escaped = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`\\b${escaped}\\b`, caseSensitive ? 'g' : 'gi');
+      let match;
+      while ((match = regex.exec(text)) !== null) {
+        matches.push(match.index);
+      }
+    } else {
+      const search = caseSensitive ? searchTerm : searchTerm.toLowerCase();
+      const content = caseSensitive ? text : text.toLowerCase();
+      let pos = 0;
+      while (true) {
+        const idx = content.indexOf(search, pos);
+        if (idx === -1) break;
+        matches.push(idx);
+        pos = idx + 1;
+      }
     }
 
     setMatchCount(matches.length);
     return matches;
-  }, [editor, searchTerm, caseSensitive]);
+  }, [editor, searchTerm, caseSensitive, useRegex, wholeWord]);
 
   useEffect(() => {
     findMatches();
@@ -77,14 +103,26 @@ export default function FindReplaceBar({ editor, showReplace, onClose }: FindRep
     });
 
     if (found) {
+      // Determine match length (for regex, re-run to find actual match length)
+      let matchLength = searchTerm.length;
+      if (useRegex) {
+        try {
+          const flags = caseSensitive ? '' : 'i';
+          const regex = new RegExp(searchTerm, flags);
+          const text = editor.state.doc.textContent;
+          const m = regex.exec(text.slice(textOffset));
+          if (m) matchLength = m[0].length;
+        } catch { /* use searchTerm.length as fallback */ }
+      }
+
       editor
         .chain()
         .focus()
-        .setTextSelection({ from: startPos, to: startPos + searchTerm.length })
+        .setTextSelection({ from: startPos, to: startPos + matchLength })
         .scrollIntoView()
         .run();
     }
-  }, [editor, searchTerm, findMatches]);
+  }, [editor, searchTerm, findMatches, useRegex, caseSensitive]);
 
   const findNext = () => goToMatch(currentMatch + 1);
   const findPrev = () => goToMatch(currentMatch - 1);
@@ -107,34 +145,57 @@ export default function FindReplaceBar({ editor, showReplace, onClose }: FindRep
   const replaceAll = () => {
     if (!editor || !searchTerm) return;
 
-    const { doc, tr } = editor.state;
-    const search = caseSensitive ? searchTerm : searchTerm.toLowerCase();
-    const matches: { from: number; to: number }[] = [];
+    if (useRegex || wholeWord) {
+      // For regex and whole-word, use string-level replacement then set content
+      const text = editor.state.doc.textContent;
+      let newText: string;
 
-    // Collect all match positions in ProseMirror coordinates
-    let charCount = 0;
-    doc.descendants((node, pos) => {
-      if (node.isText && node.text) {
-        const text = caseSensitive ? node.text : node.text.toLowerCase();
-        let idx = 0;
-        while (true) {
-          const found = text.indexOf(search, idx);
-          if (found === -1) break;
-          matches.push({ from: pos + found, to: pos + found + searchTerm.length });
-          idx = found + 1;
+      if (useRegex) {
+        try {
+          const flags = caseSensitive ? 'g' : 'gi';
+          const regex = new RegExp(searchTerm, flags);
+          newText = text.replace(regex, replaceTerm);
+        } catch {
+          return; // Invalid regex
         }
-        charCount += node.text.length;
+      } else {
+        // wholeWord
+        const escaped = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(`\\b${escaped}\\b`, caseSensitive ? 'g' : 'gi');
+        newText = text.replace(regex, replaceTerm);
       }
-      return true;
-    });
 
-    // Replace backwards to preserve positions
-    for (let i = matches.length - 1; i >= 0; i--) {
-      tr.replaceWith(matches[i].from, matches[i].to, replaceTerm ? editor.state.schema.text(replaceTerm) : editor.state.schema.text(''));
-    }
+      editor.commands.setContent(newText);
+    } else {
+      // Original ProseMirror-aware replace for plain text
+      const { doc, tr } = editor.state;
+      const search = caseSensitive ? searchTerm : searchTerm.toLowerCase();
+      const matches: { from: number; to: number }[] = [];
 
-    if (matches.length > 0) {
-      editor.view.dispatch(tr);
+      let charCount = 0;
+      doc.descendants((node, pos) => {
+        if (node.isText && node.text) {
+          const text = caseSensitive ? node.text : node.text.toLowerCase();
+          let idx = 0;
+          while (true) {
+            const found = text.indexOf(search, idx);
+            if (found === -1) break;
+            matches.push({ from: pos + found, to: pos + found + searchTerm.length });
+            idx = found + 1;
+          }
+          charCount += node.text.length;
+        }
+        return true;
+      });
+
+      // Replace backwards to preserve positions
+      for (let i = matches.length - 1; i >= 0; i--) {
+        tr.replaceWith(matches[i].from, matches[i].to, replaceTerm ? editor.state.schema.text(replaceTerm) : editor.state.schema.text(''));
+      }
+
+      if (matches.length > 0) {
+        editor.view.dispatch(tr);
+      }
     }
 
     setMatchCount(0);
@@ -168,6 +229,20 @@ export default function FindReplaceBar({ editor, showReplace, onClose }: FindRep
           onClick={() => setCaseSensitive(!caseSensitive)}
           title="Case Sensitive"
         >Aa</button>
+        <button
+          className={`find-btn ${useRegex ? 'active' : ''}`}
+          onClick={() => setUseRegex(!useRegex)}
+          title="Use Regular Expression"
+        >.*</button>
+        <button
+          className={`find-btn ${wholeWord ? 'active' : ''}`}
+          onClick={() => setWholeWord(!wholeWord)}
+          title="Match Whole Word"
+        >ab</button>
+        {useRegex && searchTerm && (() => {
+          try { new RegExp(searchTerm); return null; }
+          catch { return <span className="find-error">Invalid regex</span>; }
+        })()}
         <button className="find-btn find-close" onClick={onClose} title="Close (Escape)">&#10005;</button>
       </div>
       {showReplace && (

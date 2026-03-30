@@ -577,6 +577,12 @@
   font-size: 14px;
 }
 
+.find-error {
+  color: var(--vscode-errorForeground, #f44747);
+  font-size: 11px;
+  padding: 0 4px;
+}
+
 /* Context menu */
 .context-menu {
   position: fixed;
