@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import type { Editor } from '@tiptap/react';
 import { getVsCodeApi } from '../../lib/vscodeApi';
+import { validateImagePath } from '../../lib/validateImagePath';
 import type { WebviewMessage } from '@shared/protocol';
 
 interface ImageDialogProps {
@@ -42,14 +43,13 @@ export default function ImageDialog({ editor, fileType, onClose }: ImageDialogPr
     const trimmed = url.trim();
     if (!trimmed) return;
 
-    try {
-      const parsed = new URL(trimmed);
-      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-        setError('Only http:// and https:// URLs are supported.');
-        return;
-      }
-    } catch {
-      setError('Please enter a valid URL.');
+    const validation = validateImagePath(trimmed);
+    if (!validation.valid) {
+      setError(validation.warning || 'Invalid URL or path.');
+      return;
+    }
+    if (validation.type !== 'url') {
+      setError('Please enter an http:// or https:// URL. Use the @ shorthand in the editor for local files.');
       return;
     }
 
