@@ -628,3 +628,101 @@
   background: var(--vscode-menu-separatorBackground, var(--vscode-editorGroup-border));
   margin: 4px 0;
 }
+
+/* Image resize */
+.image-node-view.selected .image-resize-container {
+  outline: 2px solid var(--vscode-focusBorder);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.image-resize-handle {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  width: 12px;
+  height: 12px;
+  background: var(--vscode-focusBorder);
+  border-radius: 2px;
+  cursor: nwse-resize;
+}
+
+.image-resize-handle:hover {
+  background: var(--vscode-button-background);
+}
+
+/* Code block with language picker */
+.code-block-node-view {
+  position: relative;
+  margin: 0.5em 0;
+}
+
+.code-block-header {
+  display: flex;
+  justify-content: flex-end;
+  padding: 4px 8px;
+  background: var(--vscode-textCodeBlock-background, #1e1e1e);
+  border-radius: 4px 4px 0 0;
+  border-bottom: 1px solid var(--vscode-editorGroup-border);
+}
+
+.code-block-language-select {
+  padding: 2px 6px;
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground, var(--vscode-foreground));
+  border: 1px solid var(--vscode-input-border, transparent);
+  border-radius: 3px;
+  font-size: 11px;
+  cursor: pointer;
+  outline: none;
+}
+
+.code-block-language-select:focus {
+  border-color: var(--vscode-focusBorder);
+}
+
+.code-block-node-view pre {
+  margin: 0;
+  border-radius: 0 0 4px 4px;
+}
+
+/* Table editing toolbar */
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 8px;
+  background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+  border: 1px solid var(--vscode-editorWidget-border, var(--vscode-editorGroup-border));
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  margin: 4px 0;
+  flex-wrap: wrap;
+}
+
+.table-toolbar-btn {
+  padding: 3px 8px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--vscode-foreground);
+  cursor: pointer;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.table-toolbar-btn:hover {
+  background: var(--vscode-toolbar-hoverBackground);
+}
+
+.table-toolbar-btn-danger:hover {
+  background: var(--vscode-inputValidation-errorBackground, #5a1d1d);
+  color: var(--vscode-errorForeground, #f44747);
+}
+
+.table-toolbar-divider {
+  width: 1px;
+  height: 16px;
+  background: var(--vscode-editorGroup-border);
+  margin: 0 4px;
+}

@@ -35,6 +35,8 @@ import { SlashCommandExtension } from '../extensions/slashCommandExtension';
 import { slashCommandSuggestion } from '../extensions/slashCommandSuggestion';
 import BubbleToolbar from './BubbleToolbar';
 import ContextMenu from './ContextMenu';
+import TableToolbar from './TableToolbar';
+import { CodeBlockNodeView } from '../extensions/codeBlockNodeView';
 
 interface EditorProps {
   content: string;
@@ -52,7 +54,11 @@ const baseExtensions = [
     heading: { levels: [1, 2, 3, 4] },
     codeBlock: false, // replaced by CodeBlockLowlight
   }),
-  CodeBlockLowlight.configure({ lowlight }),
+  CodeBlockLowlight.extend({
+    addNodeView() {
+      return ReactNodeViewRenderer(CodeBlockNodeView);
+    },
+  }).configure({ lowlight }),
   Underline,
   Superscript,
   Subscript,
@@ -220,6 +226,7 @@ export default function Editor({ content, fileType, baseUri, showInvisible, onEd
   return (
     <div className={`editor-container ${showInvisible ? 'show-invisible' : ''}`} onClick={handleContainerClick} onContextMenu={handleContextMenu}>
       <EditorContent editor={editor} />
+      {editor && <TableToolbar editor={editor} />}
       {editor && <BubbleToolbar editor={editor} />}
       {contextMenu && editor && (
         <ContextMenu

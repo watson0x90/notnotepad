@@ -1,5 +1,5 @@
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react';
-import React from 'react';
+import React, { useState, useRef } from 'react';
 
 // Resolve a relative image src to a webview-safe URI
 function resolveImageSrc(src: string, baseUri: string): string {
@@ -34,21 +34,54 @@ export function setImageBaseUri(uri: string) {
   _baseUri = uri;
 }
 
-export function ImageNodeView({ node, updateAttributes }: NodeViewProps) {
+export function ImageNodeView({ node, updateAttributes, selected }: NodeViewProps) {
   const src = node.attrs.src || '';
   const alt = node.attrs.alt || '';
   const title = node.attrs.title || '';
+  const width = node.attrs.width;
   const resolvedSrc = resolveImageSrc(src, _baseUri);
+  const [isResizing, setIsResizing] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  const handleResizeStart = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setIsResizing(true);
+    const startX = e.clientX;
+    const startWidth = imgRef.current?.offsetWidth || 300;
+
+    const handleMouseMove = (moveEvent: MouseEvent) => {
+      const newWidth = Math.max(50, startWidth + (moveEvent.clientX - startX));
+      updateAttributes({ width: newWidth });
+    };
+
+    const handleMouseUp = () => {
+      setIsResizing(false);
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+    };
+
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+  };
 
   return (
-    <NodeViewWrapper className="image-node-view">
-      <img
-        src={resolvedSrc}
-        alt={alt}
-        title={title}
-        style={{ maxWidth: '100%', height: 'auto', borderRadius: '4px' }}
-        draggable
-      />
+    <NodeViewWrapper className={`image-node-view ${selected ? 'selected' : ''}`}>
+      <div className="image-resize-container" style={{ width: width ? `${width}px` : undefined, display: 'inline-block', position: 'relative' }}>
+        <img
+          ref={imgRef}
+          src={resolvedSrc}
+          alt={alt}
+          title={title}
+          style={{ width: '100%', height: 'auto', borderRadius: '4px', display: 'block' }}
+          draggable={false}
+        />
+        {selected && (
+          <div
+            className="image-resize-handle"
+            onMouseDown={handleResizeStart}
+          />
+        )}
+      </div>
     </NodeViewWrapper>
   );
 }
