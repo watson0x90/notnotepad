@@ -58,11 +58,8 @@ const baseExtensions = [
     heading: { levels: [1, 2, 3, 4] },
     codeBlock: false, // replaced by CodeBlockLowlight
   }),
-  CodeBlockLowlight.extend({
-    addNodeView() {
-      return ReactNodeViewRenderer(CodeBlockNodeView);
-    },
-  }).configure({ lowlight }),
+  // CodeBlockNodeView disabled — debugging blank screen
+  CodeBlockLowlight.configure({ lowlight }),
   Underline,
   Superscript,
   Subscript,
