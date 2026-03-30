@@ -106,13 +106,16 @@ export default function FindReplaceBar({ editor, showReplace, onClose }: FindRep
       setCurrentMatchIndex(closest);
     }
 
-    // Add decorations
-    const decorations = newMatches.map((match, index) => {
-      const className = index === currentMatchIndex
-        ? 'find-match find-match-current'
-        : 'find-match';
-      return Decoration.inline(match.from, match.to, { class: className });
-    });
+    // Add decorations (filter out any out-of-bounds positions)
+    const docSize = editor.state.doc.content.size;
+    const decorations = newMatches
+      .filter(match => match.from >= 0 && match.to <= docSize && match.from < match.to)
+      .map((match, index) => {
+        const className = index === currentMatchIndex
+          ? 'find-match find-match-current'
+          : 'find-match';
+        return Decoration.inline(match.from, match.to, { class: className });
+      });
 
     // Use a plugin to provide decorations
     const plugin = new Plugin({
@@ -154,7 +157,12 @@ export default function FindReplaceBar({ editor, showReplace, onClose }: FindRep
   useEffect(() => {
     if (!editor || editor.isDestroyed || currentMatchIndex < 0 || currentMatchIndex >= matches.length) return;
     const match = matches[currentMatchIndex];
-    editor.chain().setTextSelection({ from: match.from, to: match.to }).scrollIntoView().run();
+    if (!match) return;
+    try {
+      editor.chain().setTextSelection({ from: match.from, to: match.to }).scrollIntoView().run();
+    } catch {
+      // Position may be out of bounds if document changed
+    }
   }, [currentMatchIndex, matches, editor]);
 
   const goToNext = useCallback(() => {
@@ -170,8 +178,12 @@ export default function FindReplaceBar({ editor, showReplace, onClose }: FindRep
   const replaceOne = useCallback(() => {
     if (!editor || matches.length === 0 || currentMatchIndex < 0) return;
     const match = matches[currentMatchIndex];
-    editor.chain().focus().insertContentAt({ from: match.from, to: match.to }, replaceTerm).run();
-    // Matches will re-compute via the useEffect
+    if (!match) return;
+    try {
+      editor.chain().focus().insertContentAt({ from: match.from, to: match.to }, replaceTerm).run();
+    } catch {
+      // Position may be out of bounds
+    }
   }, [editor, matches, currentMatchIndex, replaceTerm]);
 
   const replaceAll = useCallback(() => {
