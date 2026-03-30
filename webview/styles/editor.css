@@ -328,6 +328,42 @@
   flex-shrink: 0;
 }
 
+/* Status bar */
+.status-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 4px 16px;
+  background: var(--vscode-statusBar-background, var(--vscode-editorGroupHeader-tabsBackground));
+  color: var(--vscode-statusBar-foreground, var(--vscode-foreground));
+  font-size: 12px;
+  border-top: 1px solid var(--vscode-editorGroup-border);
+}
+
+/* Mathematics (KaTeX) */
+.editor-container .tiptap .Tiptap-mathematics-editor {
+  background: var(--vscode-textCodeBlock-background, #1e1e1e);
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-family: monospace;
+  font-size: 0.9em;
+}
+
+.editor-container .tiptap .Tiptap-mathematics-render {
+  padding: 0 2px;
+}
+
+.editor-container .tiptap .Tiptap-mathematics-editor--active {
+  outline: 1px solid var(--vscode-focusBorder);
+}
+
+/* Invisible characters */
+.editor-container .tiptap .Tiptap-invisible-character {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
 /* tippy theme for file browser */
 .tippy-box[data-theme~='file-browser'] {
   background: transparent;

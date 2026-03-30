@@ -25,6 +25,9 @@ import TaskList from '@tiptap/extension-task-list';
 import TaskItem from '@tiptap/extension-task-item';
 import { Color } from '@tiptap/extension-color';
 import { TextStyle } from '@tiptap/extension-text-style';
+import Mathematics from '@tiptap/extension-mathematics';
+import InvisibleCharacters from '@tiptap/extension-invisible-characters';
+import 'katex/dist/katex.min.css';
 import { textToHtml } from '../lib/textToHtml';
 import { FileBrowserExtension } from '../extensions/fileBrowserExtension';
 import { fileBrowserSuggestion } from '../extensions/fileBrowserSuggestion';
@@ -79,6 +82,8 @@ const baseExtensions = [
   }),
   TextStyle,
   Color,
+  Mathematics,
+  InvisibleCharacters,
   FileBrowserExtension.configure({
     suggestion: fileBrowserSuggestion,
   }),
