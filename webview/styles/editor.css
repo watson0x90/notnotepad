@@ -379,8 +379,13 @@
   outline: 1px solid var(--vscode-focusBorder);
 }
 
-/* Invisible characters */
+/* Invisible characters — hidden by default, shown with toggle */
 .editor-container .tiptap .Tiptap-invisible-character {
+  display: none;
+}
+
+.editor-container.show-invisible .tiptap .Tiptap-invisible-character {
+  display: inline;
   opacity: 0.3;
   pointer-events: none;
 }
@@ -397,38 +402,19 @@
   padding: 0;
 }
 
-/* Floating command menu */
-.floating-menu {
+/* Slash command popup */
+.slash-command-popup {
   background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
   border: 1px solid var(--vscode-editorWidget-border, var(--vscode-editorGroup-border));
   border-radius: 6px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  overflow: hidden;
-  min-width: 220px;
-}
-
-.floating-menu-hint {
-  padding: 6px 12px;
-  font-size: 12px;
-  color: var(--vscode-descriptionForeground, #888);
-}
-
-.floating-menu-hint kbd {
-  background: var(--vscode-keybindingLabel-background, #333);
-  border: 1px solid var(--vscode-keybindingLabel-border, #555);
-  border-radius: 3px;
-  padding: 1px 5px;
-  font-size: 11px;
-  font-family: monospace;
-}
-
-.floating-menu-list {
   max-height: 300px;
   overflow-y: auto;
   padding: 4px;
+  min-width: 240px;
 }
 
-.floating-menu-item {
+.slash-command-item {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -437,12 +423,12 @@
   cursor: pointer;
 }
 
-.floating-menu-item:hover,
-.floating-menu-item.selected {
+.slash-command-item:hover,
+.slash-command-item.selected {
   background: var(--vscode-list-hoverBackground, rgba(255, 255, 255, 0.05));
 }
 
-.floating-menu-icon {
+.slash-command-icon {
   width: 28px;
   height: 28px;
   display: flex;
@@ -450,35 +436,34 @@
   justify-content: center;
   background: var(--vscode-textCodeBlock-background, #1e1e1e);
   border-radius: 4px;
-  font-size: 13px;
+  font-size: 12px;
   flex-shrink: 0;
 }
 
-.floating-menu-text {
+.slash-command-text {
   display: flex;
   flex-direction: column;
   gap: 1px;
 }
 
-.floating-menu-label {
+.slash-command-label {
   font-size: 13px;
   font-weight: 500;
 }
 
-.floating-menu-desc {
+.slash-command-desc {
   font-size: 11px;
   color: var(--vscode-descriptionForeground, #888);
 }
 
-/* tippy theme for floating commands */
-.tippy-box[data-theme~='floating-commands'] {
+.tippy-box[data-theme~='slash-commands'] {
   background: transparent;
   border: none;
   padding: 0;
   box-shadow: none;
 }
 
-.tippy-box[data-theme~='floating-commands'] .tippy-content {
+.tippy-box[data-theme~='slash-commands'] .tippy-content {
   padding: 0;
 }
 

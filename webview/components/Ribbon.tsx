@@ -12,6 +12,8 @@ interface RibbonProps {
   fileType: 'md' | 'txt';
   viewMode: 'rich' | 'source' | 'split';
   onViewModeChange: (mode: 'rich' | 'source' | 'split') => void;
+  showInvisible: boolean;
+  onToggleInvisible: () => void;
 }
 
 // Standard toolbar icons (16x16 paths)
@@ -42,12 +44,13 @@ const icons = {
   emoji:       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3"><circle cx="8" cy="8" r="6.5"/><circle cx="5.5" cy="6.5" r="0.8" fill="currentColor" stroke="none"/><circle cx="10.5" cy="6.5" r="0.8" fill="currentColor" stroke="none"/><path d="M5.5 10c.8 1.2 2.5 1.5 3.5 1.2.5-.2.9-.5 1.2-.9" strokeLinecap="round"/></svg>,
   undo:        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 7h7a3 3 0 0 1 0 6H8"/><polyline points="6,4 3,7 6,10"/></svg>,
   redo:        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M13 7H6a3 3 0 0 0 0 6h2"/><polyline points="10,4 13,7 10,10"/></svg>,
+  invisibleChars: <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" stroke="none"><text x="3" y="13" fontSize="14" fontFamily="monospace">¶</text></svg>,
   viewRich:    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><line x1="4" y1="6" x2="12" y2="6"/><line x1="4" y1="9" x2="10" y2="9"/></svg>,
   viewSource:  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><polyline points="5,6 3,8 5,10"/><polyline points="11,6 13,8 11,10"/></svg>,
   viewSplit:   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><line x1="8" y1="2.5" x2="8" y2="13.5"/></svg>,
 };
 
-export default function Ribbon({ editor, fileType, viewMode, onViewModeChange }: RibbonProps) {
+export default function Ribbon({ editor, fileType, viewMode, onViewModeChange, showInvisible, onToggleInvisible }: RibbonProps) {
   const state = useEditorState(editor);
   const [showLinkPopover, setShowLinkPopover] = useState(false);
   const [showTablePicker, setShowTablePicker] = useState(false);
@@ -169,6 +172,16 @@ export default function Ribbon({ editor, fileType, viewMode, onViewModeChange }:
         <div className="ribbon-group">
           <button className="ribbon-btn" title="Undo (Ctrl+Z)" disabled={!state.canUndo} onClick={() => run((e) => e.chain().undo().run())}>{icons.undo}</button>
           <button className="ribbon-btn" title="Redo (Ctrl+Shift+Z)" disabled={!state.canRedo} onClick={() => run((e) => e.chain().redo().run())}>{icons.redo}</button>
+        </div>
+        <div className="ribbon-divider" />
+
+        {/* Invisible Characters */}
+        <div className="ribbon-group">
+          <button
+            className={`ribbon-btn ${showInvisible ? 'active' : ''}`}
+            title="Toggle Invisible Characters"
+            onClick={onToggleInvisible}
+          >{icons.invisibleChars}</button>
         </div>
         <div className="ribbon-divider" />
 

@@ -31,13 +31,15 @@ import 'katex/dist/katex.min.css';
 import { textToHtml } from '../lib/textToHtml';
 import { FileBrowserExtension } from '../extensions/fileBrowserExtension';
 import { fileBrowserSuggestion } from '../extensions/fileBrowserSuggestion';
-import FloatingCommandMenu from './FloatingCommandMenu';
+import { SlashCommandExtension } from '../extensions/slashCommandExtension';
+import { slashCommandSuggestion } from '../extensions/slashCommandSuggestion';
 import BubbleToolbar from './BubbleToolbar';
 
 interface EditorProps {
   content: string;
   fileType: 'md' | 'txt';
   baseUri: string;
+  showInvisible: boolean;
   onEdit: (content: string) => void;
   onEditorReady?: (editor: TiptapEditor) => void;
 }
@@ -89,9 +91,12 @@ const baseExtensions = [
   FileBrowserExtension.configure({
     suggestion: fileBrowserSuggestion,
   }),
+  SlashCommandExtension.configure({
+    suggestion: slashCommandSuggestion,
+  }),
 ];
 
-export default function Editor({ content, fileType, baseUri, onEdit, onEditorReady }: EditorProps) {
+export default function Editor({ content, fileType, baseUri, showInvisible, onEdit, onEditorReady }: EditorProps) {
   // Set the base URI for image resolution
   useEffect(() => {
     if (baseUri) {
@@ -199,10 +204,9 @@ export default function Editor({ content, fileType, baseUri, onEdit, onEditorRea
   };
 
   return (
-    <div className="editor-container" onClick={handleContainerClick}>
+    <div className={`editor-container ${showInvisible ? 'show-invisible' : ''}`} onClick={handleContainerClick}>
       <EditorContent editor={editor} />
       {editor && <BubbleToolbar editor={editor} />}
-      {editor && <FloatingCommandMenu editor={editor} />}
     </div>
   );
 }

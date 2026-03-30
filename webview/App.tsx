@@ -20,6 +20,7 @@ export default function App() {
   const [editorInstance, setEditorInstance] = useState<TiptapEditor | null>(null);
   const [viewMode, setViewMode] = useState<'rich' | 'source' | 'split'>('rich');
   const [sourceContent, setSourceContent] = useState<string>('');
+  const [showInvisible, setShowInvisible] = useState(false);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent<ExtensionMessage>) => {
@@ -112,7 +113,7 @@ export default function App() {
       height: '100vh',
       overflow: 'hidden',
     }}>
-      <Ribbon editor={editorInstance} fileType={fileType} viewMode={viewMode} onViewModeChange={handleViewModeChange} />
+      <Ribbon editor={editorInstance} fileType={fileType} viewMode={viewMode} onViewModeChange={handleViewModeChange} showInvisible={showInvisible} onToggleInvisible={() => setShowInvisible(!showInvisible)} />
       {fileType === 'txt' && <TxtBanner />}
 
       {viewMode === 'rich' && (
@@ -120,6 +121,7 @@ export default function App() {
           content={content}
           fileType={fileType}
           baseUri={baseUri}
+          showInvisible={showInvisible}
           onEdit={handleEdit}
           onEditorReady={setEditorInstance}
         />
@@ -143,6 +145,7 @@ export default function App() {
             content={content}
             fileType={fileType}
             baseUri={baseUri}
+            showInvisible={showInvisible}
             onEdit={handleEdit}
             onEditorReady={setEditorInstance}
           />
