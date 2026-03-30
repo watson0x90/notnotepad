@@ -27,10 +27,12 @@ export default function App() {
   const sourceContentRef = useRef(sourceContent);
   const sourceDebounceRef = useRef<ReturnType<typeof setTimeout>>();
   const richSyncRef = useRef<ReturnType<typeof setTimeout>>();
+  const viewModeRef = useRef(viewMode);
 
   useEffect(() => { editorRef.current = editorInstance; }, [editorInstance]);
   useEffect(() => { fileTypeRef.current = fileType; }, [fileType]);
   useEffect(() => { sourceContentRef.current = sourceContent; }, [sourceContent]);
+  useEffect(() => { viewModeRef.current = viewMode; }, [viewMode]);
 
   // Flush source debounce on unmount
   useEffect(() => {
@@ -103,8 +105,9 @@ export default function App() {
       setSourceContent(currentContent);
       sourceContentRef.current = currentContent;
     }
-    // When leaving source/split back to rich, push source into editor
-    if (newMode === 'rich') {
+    // When leaving source-only mode back to rich, push source into editor.
+    // In split mode the rich editor already has current content — don't overwrite.
+    if (newMode === 'rich' && viewModeRef.current === 'source') {
       // Flush any pending source debounce
       if (sourceDebounceRef.current) {
         clearTimeout(sourceDebounceRef.current);

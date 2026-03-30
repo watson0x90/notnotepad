@@ -107,6 +107,12 @@ export default function Editor({ content, fileType, baseUri, showInvisible, onEd
   const isExternalUpdate = useRef(false);
   const lastExternalContent = useRef<string>(content);
 
+  // Refs to avoid stale closures in callbacks created once by useEditor
+  const fileTypeRef = useRef(fileType);
+  const onEditRef = useRef(onEdit);
+  useEffect(() => { fileTypeRef.current = fileType; }, [fileType]);
+  useEffect(() => { onEditRef.current = onEdit; }, [onEdit]);
+
   const extensions = fileType === 'md'
     ? [
         ...baseExtensions,
@@ -134,10 +140,10 @@ export default function Editor({ content, fileType, baseUri, showInvisible, onEd
       }
 
       debounceTimer.current = setTimeout(() => {
-        const output = fileType === 'md'
+        const output = fileTypeRef.current === 'md'
           ? editor.getMarkdown()
           : editor.getText();
-        onEdit(output);
+        onEditRef.current(output);
       }, 300);
     },
   });
@@ -172,29 +178,29 @@ export default function Editor({ content, fileType, baseUri, showInvisible, onEd
         if (debounceTimer.current) {
           clearTimeout(debounceTimer.current);
         }
-        const output = fileType === 'md'
+        const output = fileTypeRef.current === 'md'
           ? editor.getMarkdown()
           : editor.getText();
-        onEdit(output);
+        onEditRef.current(output);
       }
     };
 
     window.addEventListener('keydown', handleKeydown);
     return () => window.removeEventListener('keydown', handleKeydown);
-  }, [editor, fileType, onEdit]);
+  }, [editor]);
 
   // Flush debounce on unmount to prevent data loss
   useEffect(() => {
     return () => {
       if (debounceTimer.current && editor && !editor.isDestroyed) {
         clearTimeout(debounceTimer.current);
-        const output = fileType === 'md'
+        const output = fileTypeRef.current === 'md'
           ? editor.getMarkdown()
           : editor.getText();
-        onEdit(output);
+        onEditRef.current(output);
       }
     };
-  }, [editor, fileType, onEdit]);
+  }, [editor]);
 
   const handleContainerClick = (e: React.MouseEvent) => {
     // If clicking empty space below content, focus editor at end

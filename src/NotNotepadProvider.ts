@@ -6,6 +6,7 @@ import { isWebviewMessage } from './shared/protocol';
 
 export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
   private static readonly viewType = 'notnotepad.editor';
+  private documentSkipCounts = new Map<string, number>();
 
   constructor(private readonly context: vscode.ExtensionContext) {}
 
@@ -43,7 +44,10 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
 
     const fileType = document.uri.fsPath.endsWith('.md') ? 'md' : 'txt';
     const baseUri = webview.asWebviewUri(docDir).toString();
-    let skipUpdateCount = 0;
+    const docKey = document.uri.toString();
+    if (!this.documentSkipCounts.has(docKey)) {
+      this.documentSkipCounts.set(docKey, 0);
+    }
     let storedFrontmatter: string | null = null;
 
     // Extract frontmatter on first load
@@ -89,7 +93,7 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
             ),
             newContent
           );
-          skipUpdateCount++;
+          this.documentSkipCounts.set(docKey, (this.documentSkipCounts.get(docKey) || 0) + 1);
           await vscode.workspace.applyEdit(edit);
           break;
         }
@@ -198,8 +202,9 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
       if (e.document.uri.toString() !== document.uri.toString()) {
         return;
       }
-      if (skipUpdateCount > 0) {
-        skipUpdateCount--;
+      const currentSkip = this.documentSkipCounts.get(docKey) || 0;
+      if (currentSkip > 0) {
+        this.documentSkipCounts.set(docKey, currentSkip - 1);
         return;
       }
       let content = document.getText();

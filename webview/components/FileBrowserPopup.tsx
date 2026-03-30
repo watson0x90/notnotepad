@@ -59,7 +59,7 @@ const FileBrowserPopup = forwardRef<FileBrowserPopupRef, FileBrowserPopupProps>(
     // Listen for fileList responses
     useEffect(() => {
       const handleMessage = (event: MessageEvent) => {
-        if (event.data.type === 'fileList') {
+        if (event.data.type === 'fileList' && event.data.directory === lastRequestedDir.current) {
           setFiles(event.data.files);
           setSelectedIndex(0);
         }

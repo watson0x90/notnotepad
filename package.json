@@ -70,8 +70,6 @@
     "@tiptap/extension-character-count": "^3.21.0",
     "@tiptap/extension-code-block-lowlight": "^3.21.0",
     "@tiptap/extension-color": "^3.21.0",
-    "@tiptap/extension-details": "^3.21.0",
-    "@tiptap/extension-file-handler": "^3.21.0",
     "@tiptap/extension-highlight": "^3.21.0",
     "@tiptap/extension-image": "^3.21.0",
     "@tiptap/extension-invisible-characters": "^3.21.0",
