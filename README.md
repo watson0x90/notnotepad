@@ -141,6 +141,22 @@ npm run build
 - Raw HTML in Markdown files is stripped during editing (Markdown-only output)
 - Table column alignment syntax (`:---:`) may not be preserved through editing
 
+## Acknowledgments
+
+NotNotepad is built on the shoulders of outstanding open-source projects:
+
+- **[Tiptap](https://tiptap.dev/)** — The headless rich text editor framework at the heart of NotNotepad
+- **[ProseMirror](https://prosemirror.net/)** by Marijn Haverbeke — The editing engine powering Tiptap
+- **[React](https://reactjs.org/)** by Meta — UI component framework
+- **[KaTeX](https://katex.org/)** by Khan Academy — Fast, beautiful math typesetting
+- **[Mermaid](https://mermaid.js.org/)** by Knut Sveidqvist — Diagramming and charting
+- **[lowlight](https://github.com/wooorm/lowlight)** by Titus Wormer — Syntax highlighting (via [highlight.js](https://highlightjs.org/))
+- **[tippy.js](https://atomiks.github.io/tippyjs/)** by atomiks — Tooltip and popup positioning
+- **[Vite](https://vite.dev/)** by Evan You — Webview bundling
+- **[esbuild](https://esbuild.github.io/)** by Evan Wallace — Extension host bundling
+
+For a complete list of dependencies and their licenses, see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
 ## License
 
 MIT — see [LICENSE](LICENSE) for details.
