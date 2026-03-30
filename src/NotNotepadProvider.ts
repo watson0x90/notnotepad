@@ -58,7 +58,9 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
       }
     });
 
-    const fileType = document.uri.fsPath.endsWith('.md') ? 'md' : 'txt';
+    const mdExtensions = ['.md', '.mdx', '.markdown', '.mdown', '.mkd'];
+    const ext = document.uri.fsPath.toLowerCase().replace(/^.*(\.[^.]+)$/, '$1');
+    const fileType = mdExtensions.includes(ext) ? 'md' : 'txt';
     const baseUri = webview.asWebviewUri(docDir).toString();
     const docKey = document.uri.toString();
     if (!this.documentSkipCounts.has(docKey)) {

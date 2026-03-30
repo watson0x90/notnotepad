@@ -14,7 +14,7 @@
   "icon": "media/icon.svg",
   "repository": {
     "type": "git",
-    "url": "https://github.com/placeholder/notnotepad"
+    "url": "https://github.com/watson0x90/notnotepad"
   },
   "galleryBanner": {
     "color": "#2B2D30",
@@ -27,12 +27,12 @@
         "viewType": "notnotepad.editor",
         "displayName": "NotNotepad",
         "selector": [
-          {
-            "filenamePattern": "*.md"
-          },
-          {
-            "filenamePattern": "*.txt"
-          }
+          { "filenamePattern": "*.md" },
+          { "filenamePattern": "*.mdx" },
+          { "filenamePattern": "*.markdown" },
+          { "filenamePattern": "*.mdown" },
+          { "filenamePattern": "*.mkd" },
+          { "filenamePattern": "*.txt" }
         ],
         "priority": "default"
       }
