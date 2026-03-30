@@ -201,6 +201,16 @@
         "when": "activeCustomEditorId == 'notnotepad.editor'"
       },
       {
+        "key": "f3",
+        "command": "notnotepad.keyboard.findNext",
+        "when": "activeCustomEditorId == 'notnotepad.editor'"
+      },
+      {
+        "key": "shift+f3",
+        "command": "notnotepad.keyboard.findPrev",
+        "when": "activeCustomEditorId == 'notnotepad.editor'"
+      },
+      {
         "key": "ctrl+=",
         "command": "notnotepad.keyboard.zoomIn",
         "when": "activeCustomEditorId == 'notnotepad.editor'"

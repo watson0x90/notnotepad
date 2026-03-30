@@ -28,7 +28,7 @@ export function activate(context: vscode.ExtensionContext) {
     'undo', 'redo',
     'bold', 'italic', 'underline', 'code', 'strike',
     'tab', 'shiftTab',
-    'find', 'replace',
+    'find', 'replace', 'findNext', 'findPrev',
     'zoomIn', 'zoomOut', 'zoomReset',
   ];
 

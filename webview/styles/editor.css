@@ -515,15 +515,16 @@
   background: var(--vscode-focusBorder);
 }
 
-/* Find & Replace bar */
+/* Find & Replace bar — VS Code style */
 .find-replace-bar {
   flex-shrink: 0;
   background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
   border-bottom: 1px solid var(--vscode-editorWidget-border, var(--vscode-editorGroup-border));
-  padding: 6px 12px;
+  padding: 4px 8px;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
 .find-row {
@@ -532,55 +533,120 @@
   gap: 4px;
 }
 
-.find-input {
+.find-input-wrapper {
   flex: 1;
-  padding: 4px 8px;
+  min-width: 150px;
+}
+
+.find-input {
+  width: 100%;
+  padding: 3px 8px;
   background: var(--vscode-input-background);
   color: var(--vscode-input-foreground, var(--vscode-foreground));
   border: 1px solid var(--vscode-input-border, transparent);
   border-radius: 3px;
   font-size: 13px;
   outline: none;
-  min-width: 150px;
+  box-sizing: border-box;
 }
 
 .find-input:focus {
   border-color: var(--vscode-focusBorder);
 }
 
+.find-input.no-matches {
+  border-color: var(--vscode-inputValidation-errorBorder, #f44747);
+  background: var(--vscode-inputValidation-errorBackground, rgba(244, 71, 71, 0.1));
+}
+
 .find-count {
   font-size: 12px;
   color: var(--vscode-descriptionForeground, #888);
-  min-width: 60px;
+  min-width: 70px;
   text-align: center;
+  white-space: nowrap;
 }
 
 .find-btn {
-  padding: 4px 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
   border: none;
   border-radius: 3px;
   background: transparent;
   color: var(--vscode-foreground);
   cursor: pointer;
-  font-size: 12px;
 }
 
-.find-btn:hover {
+.find-btn:hover:not(:disabled) {
   background: var(--vscode-toolbar-hoverBackground);
 }
 
-.find-btn.active {
-  background: var(--vscode-toolbar-activeBackground);
+.find-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.find-btn-text {
+  width: auto;
+  padding: 0 4px;
 }
 
 .find-close {
-  font-size: 14px;
+  margin-left: 4px;
+}
+
+.find-toggles {
+  display: flex;
+  gap: 1px;
+  margin-left: 2px;
+}
+
+.find-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--vscode-foreground);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.find-toggle:hover {
+  background: var(--vscode-toolbar-hoverBackground);
+}
+
+.find-toggle.active {
+  background: var(--vscode-toolbar-activeBackground);
+  border-color: var(--vscode-focusBorder);
 }
 
 .find-error {
   color: var(--vscode-errorForeground, #f44747);
   font-size: 11px;
   padding: 0 4px;
+  white-space: nowrap;
+}
+
+/* Match highlighting decorations */
+.find-match {
+  background: var(--vscode-editor-findMatchHighlightBackground, rgba(234, 92, 0, 0.33));
+  border-radius: 2px;
+}
+
+.find-match-current {
+  background: var(--vscode-editor-findMatchBackground, rgba(161, 115, 42, 0.8));
+  border: 1px solid var(--vscode-editor-findMatchBorder, #f0a500);
+  border-radius: 2px;
 }
 
 /* Context menu */

@@ -110,6 +110,14 @@ export default function App() {
               setShowFindBar(true);
               setShowReplace(true);
               break;
+            case 'findNext':
+            case 'findPrev':
+              if (!showFindBar) {
+                setShowFindBar(true);
+                setShowReplace(false);
+              }
+              // The search input captures subsequent F3 presses via its onKeyDown
+              break;
             case 'zoomIn':
               setFontSize(prev => Math.min(prev + 2, 32));
               break;
