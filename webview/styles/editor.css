@@ -380,11 +380,11 @@
 }
 
 /* Invisible characters — hidden by default, shown with toggle */
-.editor-container .tiptap .Tiptap-invisible-character {
+.editor-container .tiptap .tiptap-invisible-character {
   display: none;
 }
 
-.editor-container.show-invisible .tiptap .Tiptap-invisible-character {
+.editor-container.show-invisible .tiptap .tiptap-invisible-character {
   display: inline;
   opacity: 0.3;
   pointer-events: none;
