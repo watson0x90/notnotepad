@@ -85,6 +85,25 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
       webview.postMessage(msg);
     };
 
+    const sendSettings = () => {
+      const config = vscode.workspace.getConfiguration('notnotepad');
+      const settings = {
+        defaultViewMode: config.get('defaultViewMode', 'rich'),
+        fontSize: config.get('fontSize', 14),
+        showInvisibleCharacters: config.get('showInvisibleCharacters', false),
+        enableTypography: config.get('enableTypography', true),
+        enableSlashCommands: config.get('enableSlashCommands', true),
+        enableFileBrowser: config.get('enableFileBrowser', true),
+      };
+      webview.postMessage({ type: 'settings', settings });
+    };
+
+    const configDisposable = vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration('notnotepad')) {
+        sendSettings();
+      }
+    });
+
     // Listen for webview messages
     const messageDisposable = webview.onDidReceiveMessage(async (msg: unknown) => {
       if (!isWebviewMessage(msg)) {
@@ -95,6 +114,7 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
       switch (message.type) {
         case 'ready':
           sendInit();
+          sendSettings();
           break;
 
         case 'edit': {
@@ -216,6 +236,68 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
           }
           break;
         }
+
+        case 'dropImage': {
+          const { fileName, data } = message as any;
+          const docDir = vscode.Uri.joinPath(document.uri, '..');
+          const assetsDir = vscode.Uri.joinPath(docDir, 'assets');
+
+          try {
+            await vscode.workspace.fs.createDirectory(assetsDir);
+          } catch { /* may already exist */ }
+
+          const newFilename = ImageHandler.generateAssetFilename(fileName);
+          const destUri = vscode.Uri.joinPath(assetsDir, newFilename);
+
+          try {
+            const buffer = Buffer.from(data, 'base64');
+            await vscode.workspace.fs.writeFile(destUri, buffer);
+            const relativePath = ImageHandler.computeRelativePath(docDir.fsPath, destUri.fsPath);
+            const alt = ImageHandler.getAltText(fileName);
+            webview.postMessage({ type: 'imageInserted', src: relativePath, alt });
+          } catch (err) {
+            vscode.window.showErrorMessage(`Failed to save dropped image: ${err instanceof Error ? err.message : 'Unknown error'}`);
+          }
+          break;
+        }
+
+        case 'exportHtml': {
+          const html = (message as any).html;
+          const fullHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${document.uri.fsPath.split(/[/\\]/).pop()}</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #333; }
+    pre { background: #f5f5f5; padding: 16px; border-radius: 4px; overflow-x: auto; }
+    code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; }
+    pre code { background: none; padding: 0; }
+    blockquote { border-left: 3px solid #ddd; margin: 0; padding: 0.5em 1em; color: #666; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th { background: #f5f5f5; }
+    img { max-width: 100%; }
+    h1, h2 { border-bottom: 1px solid #eee; padding-bottom: 0.3em; }
+  </style>
+</head>
+<body>
+${html}
+</body>
+</html>`;
+
+          const defaultPath = document.uri.fsPath.replace(/\.[^.]+$/, '.html');
+          const saveUri = await vscode.window.showSaveDialog({
+            defaultUri: vscode.Uri.file(defaultPath),
+            filters: { 'HTML': ['html'] },
+          });
+          if (saveUri) {
+            await vscode.workspace.fs.writeFile(saveUri, Buffer.from(fullHtml, 'utf-8'));
+            vscode.window.showInformationMessage(`Exported to ${saveUri.fsPath}`);
+          }
+          break;
+        }
       }
     });
 
@@ -262,6 +344,7 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
       changeDisposable.dispose();
       themeDisposable.dispose();
       viewStateDisposable.dispose();
+      configDisposable.dispose();
       if (NotNotepadProvider.activeWebview === webview) {
         NotNotepadProvider.activeWebview = undefined;
       }

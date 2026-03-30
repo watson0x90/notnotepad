@@ -37,10 +37,52 @@
         "priority": "default"
       }
     ],
+    "configuration": {
+      "title": "NotNotepad",
+      "properties": {
+        "notnotepad.defaultViewMode": {
+          "type": "string",
+          "enum": ["rich", "source", "split"],
+          "default": "rich",
+          "description": "Default view mode when opening files"
+        },
+        "notnotepad.fontSize": {
+          "type": "number",
+          "default": 14,
+          "minimum": 8,
+          "maximum": 32,
+          "description": "Default font size in pixels"
+        },
+        "notnotepad.showInvisibleCharacters": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show invisible characters (spaces, line breaks) by default"
+        },
+        "notnotepad.enableTypography": {
+          "type": "boolean",
+          "default": true,
+          "description": "Auto-convert quotes, dashes, and ellipsis"
+        },
+        "notnotepad.enableSlashCommands": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable / slash commands for quick block insertion"
+        },
+        "notnotepad.enableFileBrowser": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable @ file browser for image insertion"
+        }
+      }
+    },
     "commands": [
       {
         "command": "notnotepad.openDefault",
         "title": "NotNotepad: Open with Default Editor"
+      },
+      {
+        "command": "notnotepad.exportHtml",
+        "title": "NotNotepad: Export as HTML"
       }
     ],
     "keybindings": [

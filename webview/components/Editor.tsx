@@ -37,6 +37,10 @@ import BubbleToolbar from './BubbleToolbar';
 import ContextMenu from './ContextMenu';
 import TableToolbar from './TableToolbar';
 import { CodeBlockNodeView } from '../extensions/codeBlockNodeView';
+import { getVsCodeApi } from '../lib/vscodeApi';
+import type { WebviewMessage } from '@shared/protocol';
+
+const vscode = getVsCodeApi();
 
 interface EditorProps {
   content: string;
@@ -223,8 +227,36 @@ export default function Editor({ content, fileType, baseUri, showInvisible, onEd
     }
   }, [editor]);
 
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    const files = e.dataTransfer?.files;
+    if (!files || files.length === 0) return;
+
+    const imageTypes = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/svg+xml'];
+    const imageFile = Array.from(files).find(f => imageTypes.includes(f.type));
+    if (!imageFile) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const base64 = (reader.result as string).split(',')[1]; // Remove data:...;base64, prefix
+      const msg: WebviewMessage = { type: 'dropImage', fileName: imageFile.name, data: base64 };
+      vscode.postMessage(msg);
+    };
+    reader.readAsDataURL(imageFile);
+  }, []);
+
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    const hasFiles = e.dataTransfer?.types.includes('Files');
+    if (hasFiles) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+    }
+  }, []);
+
   return (
-    <div className={`editor-container ${showInvisible ? 'show-invisible' : ''}`} onClick={handleContainerClick} onContextMenu={handleContextMenu}>
+    <div className={`editor-container ${showInvisible ? 'show-invisible' : ''}`} onClick={handleContainerClick} onContextMenu={handleContextMenu} onDrop={handleDrop} onDragOver={handleDragOver}>
       <EditorContent editor={editor} />
       {editor && <TableToolbar editor={editor} />}
       {editor && <BubbleToolbar editor={editor} />}

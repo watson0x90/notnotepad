@@ -5,7 +5,9 @@ export type ExtensionMessage =
   | { type: 'theme'; theme: 'light' | 'dark' | 'high-contrast' }
   | { type: 'imageInserted'; src: string; alt: string }
   | { type: 'fileList'; files: Array<{ name: string; isDirectory: boolean; isImage: boolean }>; directory: string }
-  | { type: 'keyboard'; command: string };
+  | { type: 'keyboard'; command: string }
+  | { type: 'settings'; settings: Record<string, unknown> }
+  | { type: 'requestExport'; format: 'html' };
 
 // Webview → Extension Host
 export type WebviewMessage =
@@ -13,7 +15,9 @@ export type WebviewMessage =
   | { type: 'edit'; content: string }
   | { type: 'insertImage'; mode: 'url' | 'file' }
   | { type: 'browseFiles'; directory: string }
-  | { type: 'resolveImagePath'; relativePath: string };
+  | { type: 'resolveImagePath'; relativePath: string }
+  | { type: 'dropImage'; fileName: string; data: string }
+  | { type: 'exportHtml'; html: string };
 
 export function isExtensionMessage(msg: unknown): msg is ExtensionMessage {
   if (typeof msg !== 'object' || msg === null || !('type' in msg)) {
@@ -33,6 +37,10 @@ export function isExtensionMessage(msg: unknown): msg is ExtensionMessage {
       return Array.isArray(m.files) && typeof m.directory === 'string';
     case 'keyboard':
       return typeof m.command === 'string';
+    case 'settings':
+      return typeof m.settings === 'object' && m.settings !== null;
+    case 'requestExport':
+      return m.format === 'html';
     default:
       return false;
   }
@@ -54,6 +62,10 @@ export function isWebviewMessage(msg: unknown): msg is WebviewMessage {
       return typeof m.directory === 'string';
     case 'resolveImagePath':
       return typeof m.relativePath === 'string';
+    case 'dropImage':
+      return typeof m.fileName === 'string' && typeof m.data === 'string';
+    case 'exportHtml':
+      return typeof m.html === 'string';
     default:
       return false;
   }

@@ -32,6 +32,7 @@ export default function App() {
   const sourceDebounceRef = useRef<ReturnType<typeof setTimeout>>();
   const richSyncRef = useRef<ReturnType<typeof setTimeout>>();
   const viewModeRef = useRef(viewMode);
+  const hasUserChangedView = useRef(false);
 
   useEffect(() => { editorRef.current = editorInstance; }, [editorInstance]);
   useEffect(() => { fileTypeRef.current = fileType; }, [fileType]);
@@ -119,6 +120,25 @@ export default function App() {
           }
           break;
         }
+        case 'settings': {
+          const s = msg.settings as any;
+          if (s.defaultViewMode && viewModeRef.current === 'rich' && !hasUserChangedView.current) {
+            setViewMode(s.defaultViewMode);
+            viewModeRef.current = s.defaultViewMode;
+          }
+          if (s.fontSize) setFontSize(s.fontSize);
+          if (typeof s.showInvisibleCharacters === 'boolean') setShowInvisible(s.showInvisibleCharacters);
+          break;
+        }
+        case 'requestExport': {
+          const editor = editorRef.current;
+          if (editor && !editor.isDestroyed) {
+            const html = editor.getHTML();
+            const exportMsg: WebviewMessage = { type: 'exportHtml', html };
+            vscode.postMessage(exportMsg);
+          }
+          break;
+        }
       }
     };
 
@@ -156,6 +176,7 @@ export default function App() {
   const handleToggleInvisible = useCallback(() => setShowInvisible(prev => !prev), []);
 
   const handleViewModeChange = useCallback((newMode: 'rich' | 'source' | 'split') => {
+    hasUserChangedView.current = true;
     // When entering source or split, snapshot the editor content
     if (newMode === 'source' || newMode === 'split') {
       const currentContent = getEditorContent();

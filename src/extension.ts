@@ -15,6 +15,12 @@ export function activate(context: vscode.ExtensionContext) {
     })
   );
 
+  context.subscriptions.push(
+    vscode.commands.registerCommand('notnotepad.exportHtml', () => {
+      NotNotepadProvider.postToActiveWebview({ type: 'requestExport', format: 'html' });
+    })
+  );
+
   // Keyboard shortcut forwarding — VS Code intercepts shortcuts before
   // they reach the webview, so we register commands that forward them.
   const keyboardCommands = [
