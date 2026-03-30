@@ -481,3 +481,52 @@
 .tippy-box[data-theme~='floating-commands'] .tippy-content {
   padding: 0;
 }
+
+/* Source editor */
+.source-editor {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+}
+
+.source-textarea {
+  flex: 1;
+  width: 100%;
+  padding: 16px 24px;
+  background: var(--vscode-editor-background);
+  color: var(--vscode-editor-foreground);
+  font-family: var(--vscode-editor-font-family, 'Consolas', 'Courier New', monospace);
+  font-size: var(--vscode-editor-font-size, 14px);
+  line-height: 1.6;
+  border: none;
+  outline: none;
+  resize: none;
+  tab-size: 2;
+}
+
+/* Split view */
+.split-view {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.split-view > .source-editor {
+  flex: 1;
+  border-right: 1px solid var(--vscode-editorGroup-border);
+}
+
+.split-view > .editor-container {
+  flex: 1;
+}
+
+.split-divider {
+  width: 4px;
+  background: var(--vscode-editorGroup-border);
+  cursor: col-resize;
+  flex-shrink: 0;
+}
+
+.split-divider:hover {
+  background: var(--vscode-focusBorder);
+}

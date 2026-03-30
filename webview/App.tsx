@@ -5,6 +5,8 @@ import Editor from './components/Editor';
 import Ribbon from './components/Ribbon';
 import TxtBanner from './components/TxtBanner';
 import StatusBar from './components/StatusBar';
+import SourceEditor from './components/SourceEditor';
+import { textToHtml } from './lib/textToHtml';
 import type { Editor as TiptapEditor } from '@tiptap/react';
 import './styles/editor.css';
 
@@ -16,6 +18,8 @@ export default function App() {
   const [baseUri, setBaseUri] = useState<string>('');
   const [ready, setReady] = useState(false);
   const [editorInstance, setEditorInstance] = useState<TiptapEditor | null>(null);
+  const [viewMode, setViewMode] = useState<'rich' | 'source' | 'split'>('rich');
+  const [sourceContent, setSourceContent] = useState<string>('');
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent<ExtensionMessage>) => {
@@ -46,6 +50,47 @@ export default function App() {
     vscode.postMessage(msg);
   }, []);
 
+  const syncToSource = useCallback(() => {
+    if (editorInstance && !editorInstance.isDestroyed) {
+      const md = fileType === 'md'
+        ? editorInstance.getMarkdown()
+        : editorInstance.getText();
+      setSourceContent(md);
+    }
+  }, [editorInstance, fileType]);
+
+  const syncFromSource = useCallback(() => {
+    if (editorInstance && !editorInstance.isDestroyed) {
+      if (fileType === 'md') {
+        editorInstance.commands.setContent(sourceContent, { contentType: 'markdown' });
+      } else {
+        editorInstance.commands.setContent(textToHtml(sourceContent));
+      }
+    }
+  }, [editorInstance, fileType, sourceContent]);
+
+  const handleViewModeChange = useCallback((newMode: 'rich' | 'source' | 'split') => {
+    if (newMode === 'source' || newMode === 'split') {
+      syncToSource();
+    }
+    if ((viewMode === 'source') && (newMode === 'rich')) {
+      setTimeout(() => syncFromSource(), 0);
+    }
+    setViewMode(newMode);
+  }, [viewMode, syncToSource, syncFromSource]);
+
+  const handleSourceChange = useCallback((newSource: string) => {
+    setSourceContent(newSource);
+    handleEdit(newSource);
+    if (viewMode === 'split' && editorInstance && !editorInstance.isDestroyed) {
+      if (fileType === 'md') {
+        editorInstance.commands.setContent(newSource, { contentType: 'markdown' });
+      } else {
+        editorInstance.commands.setContent(textToHtml(newSource));
+      }
+    }
+  }, [viewMode, editorInstance, fileType, handleEdit]);
+
   if (!ready) {
     return (
       <div style={{
@@ -67,15 +112,43 @@ export default function App() {
       height: '100vh',
       overflow: 'hidden',
     }}>
-      <Ribbon editor={editorInstance} fileType={fileType} />
+      <Ribbon editor={editorInstance} fileType={fileType} viewMode={viewMode} onViewModeChange={handleViewModeChange} />
       {fileType === 'txt' && <TxtBanner />}
-      <Editor
-        content={content}
-        fileType={fileType}
-        baseUri={baseUri}
-        onEdit={handleEdit}
-        onEditorReady={setEditorInstance}
-      />
+
+      {viewMode === 'rich' && (
+        <Editor
+          content={content}
+          fileType={fileType}
+          baseUri={baseUri}
+          onEdit={handleEdit}
+          onEditorReady={setEditorInstance}
+        />
+      )}
+
+      {viewMode === 'source' && (
+        <SourceEditor
+          content={sourceContent}
+          onChange={handleSourceChange}
+        />
+      )}
+
+      {viewMode === 'split' && (
+        <div className="split-view">
+          <SourceEditor
+            content={sourceContent}
+            onChange={handleSourceChange}
+          />
+          <div className="split-divider" />
+          <Editor
+            content={content}
+            fileType={fileType}
+            baseUri={baseUri}
+            onEdit={handleEdit}
+            onEditorReady={setEditorInstance}
+          />
+        </div>
+      )}
+
       <StatusBar editor={editorInstance} />
     </div>
   );
