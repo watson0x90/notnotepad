@@ -1,7 +1,6 @@
 import { NodeViewWrapper, NodeViewContent, type NodeViewProps } from '@tiptap/react';
-import React, { useCallback, useState, useEffect, useRef } from 'react';
+import React, { useCallback } from 'react';
 
-// Common languages for the picker
 const languages = [
   { value: '', label: 'Plain text' },
   { value: 'javascript', label: 'JavaScript' },
@@ -27,100 +26,31 @@ const languages = [
   { value: 'markdown', label: 'Markdown' },
   { value: 'dockerfile', label: 'Dockerfile' },
   { value: 'graphql', label: 'GraphQL' },
-  { value: 'mermaid', label: 'Mermaid Diagram' },
 ];
 
 export function CodeBlockNodeView({ node, updateAttributes }: NodeViewProps) {
   const language = node.attrs.language || '';
-  const [mermaidSvg, setMermaidSvg] = useState<string>('');
-  const [mermaidError, setMermaidError] = useState<string>('');
-  const [showSource, setShowSource] = useState(false);
-  const mermaidId = useRef(`mermaid-${Math.random().toString(36).slice(2)}`);
 
   const handleChange = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
     updateAttributes({ language: e.target.value });
   }, [updateAttributes]);
 
-  // Render mermaid diagrams
-  useEffect(() => {
-    if (language !== 'mermaid') {
-      setMermaidSvg('');
-      setMermaidError('');
-      return;
-    }
-
-    const code = node.textContent;
-    if (!code.trim()) {
-      setMermaidSvg('');
-      setMermaidError('');
-      return;
-    }
-
-    // Dynamic import to avoid loading mermaid when not needed
-    import('mermaid').then(async (mermaidModule) => {
-      const mermaid = mermaidModule.default;
-      mermaid.initialize({
-        startOnLoad: false,
-        theme: 'dark',
-        securityLevel: 'strict',
-      });
-
-      try {
-        const { svg } = await mermaid.render(mermaidId.current, code);
-        setMermaidSvg(svg);
-        setMermaidError('');
-      } catch (err) {
-        setMermaidError(err instanceof Error ? err.message : 'Invalid mermaid syntax');
-        setMermaidSvg('');
-      }
-    });
-  }, [language, node.textContent]);
-
-  const isMermaid = language === 'mermaid';
-
   return (
     <NodeViewWrapper className="code-block-node-view">
-      <div className="code-block-header">
-        {isMermaid && mermaidSvg && (
-          <button
-            className="code-block-toggle"
-            onClick={() => setShowSource(!showSource)}
-            contentEditable={false}
-          >
-            {showSource ? 'Preview' : 'Source'}
-          </button>
-        )}
+      <div className="code-block-header" contentEditable={false}>
         <select
           className="code-block-language-select"
           value={language}
           onChange={handleChange}
-          contentEditable={false}
         >
           {languages.map(lang => (
             <option key={lang.value} value={lang.value}>{lang.label}</option>
           ))}
         </select>
       </div>
-      {isMermaid && mermaidSvg && !showSource ? (
-        <div
-          className="mermaid-preview"
-          dangerouslySetInnerHTML={{ __html: mermaidSvg }}
-          contentEditable={false}
-        />
-      ) : isMermaid && mermaidError ? (
-        <>
-          <div className="mermaid-error" contentEditable={false}>
-            ⚠ {mermaidError}
-          </div>
-          <pre>
-            <NodeViewContent as="code" />
-          </pre>
-        </>
-      ) : (
-        <pre>
-          <NodeViewContent as="code" />
-        </pre>
-      )}
+      <pre>
+        <NodeViewContent as="code" />
+      </pre>
     </NodeViewWrapper>
   );
 }

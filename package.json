@@ -91,7 +91,10 @@
         },
         "notnotepad.imageBehavior": {
           "type": "string",
-          "enum": ["copy", "reference"],
+          "enum": [
+            "copy",
+            "reference"
+          ],
           "default": "copy",
           "description": "When inserting local images: 'copy' saves to assets/ folder, 'reference' uses the original file path"
         }
@@ -276,7 +279,6 @@
     "@tiptap/suggestion": "^3.21.0",
     "katex": "^0.16.44",
     "lowlight": "^3.3.0",
-    "mermaid": "^11.13.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "tippy.js": "^6.3.7"

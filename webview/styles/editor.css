@@ -839,6 +839,16 @@
   border-radius: 0;
 }
 
+.mermaid-loading {
+  padding: 16px;
+  text-align: center;
+  color: var(--vscode-descriptionForeground, #888);
+  font-size: 12px;
+  font-style: italic;
+  background: var(--vscode-textCodeBlock-background, #1e1e1e);
+  border-radius: 0 0 4px 4px;
+}
+
 .code-block-toggle {
   padding: 2px 8px;
   background: transparent;
