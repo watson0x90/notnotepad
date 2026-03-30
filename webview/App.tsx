@@ -66,6 +66,38 @@ export default function App() {
           // Also update source content if in source/split mode
           setSourceContent(msg.content);
           break;
+        case 'keyboard': {
+          const editor = editorRef.current;
+          if (!editor || editor.isDestroyed) break;
+          switch (msg.command) {
+            case 'selectAll': editor.commands.selectAll(); break;
+            case 'copy': document.execCommand('copy'); break;
+            case 'cut': document.execCommand('cut'); break;
+            case 'paste': document.execCommand('paste'); break;
+            case 'undo': editor.commands.undo(); break;
+            case 'redo': editor.commands.redo(); break;
+            case 'bold': editor.commands.toggleBold(); break;
+            case 'italic': editor.commands.toggleItalic(); break;
+            case 'underline': editor.commands.toggleUnderline(); break;
+            case 'code': editor.commands.toggleCode(); break;
+            case 'strike': editor.commands.toggleStrike(); break;
+            case 'tab':
+              if (editor.can().sinkListItem('listItem')) {
+                editor.commands.sinkListItem('listItem');
+              } else if (editor.can().sinkListItem('taskItem')) {
+                editor.commands.sinkListItem('taskItem');
+              }
+              break;
+            case 'shiftTab':
+              if (editor.can().liftListItem('listItem')) {
+                editor.commands.liftListItem('listItem');
+              } else if (editor.can().liftListItem('taskItem')) {
+                editor.commands.liftListItem('taskItem');
+              }
+              break;
+          }
+          break;
+        }
       }
     };
 

@@ -4,7 +4,8 @@ export type ExtensionMessage =
   | { type: 'update'; content: string }
   | { type: 'theme'; theme: 'light' | 'dark' | 'high-contrast' }
   | { type: 'imageInserted'; src: string; alt: string }
-  | { type: 'fileList'; files: Array<{ name: string; isDirectory: boolean; isImage: boolean }>; directory: string };
+  | { type: 'fileList'; files: Array<{ name: string; isDirectory: boolean; isImage: boolean }>; directory: string }
+  | { type: 'keyboard'; command: string };
 
 // Webview → Extension Host
 export type WebviewMessage =
@@ -30,6 +31,8 @@ export function isExtensionMessage(msg: unknown): msg is ExtensionMessage {
       return typeof m.src === 'string' && typeof m.alt === 'string';
     case 'fileList':
       return Array.isArray(m.files) && typeof m.directory === 'string';
+    case 'keyboard':
+      return typeof m.command === 'string';
     default:
       return false;
   }

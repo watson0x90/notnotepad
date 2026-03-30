@@ -6,10 +6,17 @@ import { isWebviewMessage } from './shared/protocol';
 
 export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
   private static readonly viewType = 'notnotepad.editor';
+  private static activeWebview: vscode.Webview | undefined;
   private documentSkipCounts = new Map<string, number>();
   private documentPanelCounts = new Map<string, number>();
 
   constructor(private readonly context: vscode.ExtensionContext) {}
+
+  static postToActiveWebview(message: ExtensionMessage): void {
+    if (NotNotepadProvider.activeWebview) {
+      NotNotepadProvider.activeWebview.postMessage(message);
+    }
+  }
 
   static register(context: vscode.ExtensionContext): vscode.Disposable {
     const provider = new NotNotepadProvider(context);
@@ -42,6 +49,14 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
     };
 
     webview.html = this.getHtmlForWebview(webview);
+
+    // Track active webview for keyboard shortcut forwarding
+    NotNotepadProvider.activeWebview = webview;
+    const viewStateDisposable = webviewPanel.onDidChangeViewState((e) => {
+      if (e.webviewPanel.active) {
+        NotNotepadProvider.activeWebview = webview;
+      }
+    });
 
     const fileType = document.uri.fsPath.endsWith('.md') ? 'md' : 'txt';
     const baseUri = webview.asWebviewUri(docDir).toString();
@@ -244,6 +259,10 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
       messageDisposable.dispose();
       changeDisposable.dispose();
       themeDisposable.dispose();
+      viewStateDisposable.dispose();
+      if (NotNotepadProvider.activeWebview === webview) {
+        NotNotepadProvider.activeWebview = undefined;
+      }
       const remaining = (this.documentPanelCounts.get(docKey) || 1) - 1;
       if (remaining <= 0) {
         this.documentPanelCounts.delete(docKey);
