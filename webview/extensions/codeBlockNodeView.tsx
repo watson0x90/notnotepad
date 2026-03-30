@@ -126,7 +126,7 @@ function MermaidPreview({ code }: { code: string }) {
 export function CodeBlockNodeView({ node, updateAttributes }: NodeViewProps) {
   const language = node.attrs.language || '';
   const isMermaid = language === 'mermaid';
-  const [showDiagram, setShowDiagram] = useState(false);
+  const [showDiagram, setShowDiagram] = useState(isMermaid);
 
   const handleChange = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
     updateAttributes({ language: e.target.value });
