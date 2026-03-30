@@ -3,9 +3,10 @@ import type { Editor } from '@tiptap/react';
 
 interface StatusBarProps {
   editor: Editor | null;
+  fontSize?: number;
 }
 
-function StatusBar({ editor }: StatusBarProps) {
+function StatusBar({ editor, fontSize }: StatusBarProps) {
   const [words, setWords] = useState(0);
   const [chars, setChars] = useState(0);
 
@@ -28,6 +29,7 @@ function StatusBar({ editor }: StatusBarProps) {
     <div className="status-bar">
       <span>{words} words</span>
       <span>{chars} characters</span>
+      {fontSize && fontSize !== 14 && <span>{Math.round((fontSize / 14) * 100)}%</span>}
     </div>
   );
 }

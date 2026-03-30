@@ -6,6 +6,7 @@ import Ribbon from './components/Ribbon';
 import TxtBanner from './components/TxtBanner';
 import StatusBar from './components/StatusBar';
 import SourceEditor from './components/SourceEditor';
+import FindReplaceBar from './components/FindReplaceBar';
 import type { Editor as TiptapEditor } from '@tiptap/react';
 import './styles/editor.css';
 
@@ -20,6 +21,9 @@ export default function App() {
   const [viewMode, setViewMode] = useState<'rich' | 'source' | 'split'>('rich');
   const [sourceContent, setSourceContent] = useState<string>('');
   const [showInvisible, setShowInvisible] = useState(false);
+  const [showFindBar, setShowFindBar] = useState(false);
+  const [showReplace, setShowReplace] = useState(false);
+  const [fontSize, setFontSize] = useState(14);
 
   // Refs to avoid stale closures
   const editorRef = useRef<TiptapEditor | null>(null);
@@ -94,6 +98,23 @@ export default function App() {
               } else if (editor.can().liftListItem('taskItem')) {
                 editor.commands.liftListItem('taskItem');
               }
+              break;
+            case 'find':
+              setShowFindBar(true);
+              setShowReplace(false);
+              break;
+            case 'replace':
+              setShowFindBar(true);
+              setShowReplace(true);
+              break;
+            case 'zoomIn':
+              setFontSize(prev => Math.min(prev + 2, 32));
+              break;
+            case 'zoomOut':
+              setFontSize(prev => Math.max(prev - 2, 8));
+              break;
+            case 'zoomReset':
+              setFontSize(14);
               break;
           }
           break;
@@ -216,7 +237,8 @@ export default function App() {
       flexDirection: 'column',
       height: '100vh',
       overflow: 'hidden',
-    }}>
+      '--editor-font-size': `${fontSize}px`,
+    } as React.CSSProperties}>
       <Ribbon
         editor={editorInstance}
         fileType={fileType}
@@ -226,6 +248,13 @@ export default function App() {
         onToggleInvisible={handleToggleInvisible}
       />
       {fileType === 'txt' && <TxtBanner />}
+      {showFindBar && editorInstance && (
+        <FindReplaceBar
+          editor={editorInstance}
+          showReplace={showReplace}
+          onClose={() => setShowFindBar(false)}
+        />
+      )}
 
       {/* Main content area — wraps source + editor based on mode */}
       <div style={{
@@ -261,7 +290,7 @@ export default function App() {
         </div>
       </div>
 
-      <StatusBar editor={editorInstance} />
+      <StatusBar editor={editorInstance} fontSize={fontSize} />
     </div>
   );
 }

@@ -46,7 +46,12 @@
       { "key": "ctrl+e", "command": "notnotepad.keyboard.code", "when": "activeCustomEditorId == 'notnotepad.editor'" },
       { "key": "ctrl+shift+x", "command": "notnotepad.keyboard.strike", "when": "activeCustomEditorId == 'notnotepad.editor'" },
       { "key": "tab", "command": "notnotepad.keyboard.tab", "when": "activeCustomEditorId == 'notnotepad.editor'" },
-      { "key": "shift+tab", "command": "notnotepad.keyboard.shiftTab", "when": "activeCustomEditorId == 'notnotepad.editor'" }
+      { "key": "shift+tab", "command": "notnotepad.keyboard.shiftTab", "when": "activeCustomEditorId == 'notnotepad.editor'" },
+      { "key": "ctrl+f", "command": "notnotepad.keyboard.find", "when": "activeCustomEditorId == 'notnotepad.editor'" },
+      { "key": "ctrl+h", "command": "notnotepad.keyboard.replace", "when": "activeCustomEditorId == 'notnotepad.editor'" },
+      { "key": "ctrl+=", "command": "notnotepad.keyboard.zoomIn", "when": "activeCustomEditorId == 'notnotepad.editor'" },
+      { "key": "ctrl+-", "command": "notnotepad.keyboard.zoomOut", "when": "activeCustomEditorId == 'notnotepad.editor'" },
+      { "key": "ctrl+0", "command": "notnotepad.keyboard.zoomReset", "when": "activeCustomEditorId == 'notnotepad.editor'" }
     ]
   },
   "scripts": {

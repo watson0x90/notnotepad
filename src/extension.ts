@@ -22,6 +22,8 @@ export function activate(context: vscode.ExtensionContext) {
     'undo', 'redo',
     'bold', 'italic', 'underline', 'code', 'strike',
     'tab', 'shiftTab',
+    'find', 'replace',
+    'zoomIn', 'zoomOut', 'zoomReset',
   ];
 
   for (const cmd of keyboardCommands) {
