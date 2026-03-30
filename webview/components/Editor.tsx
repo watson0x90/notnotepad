@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import type { Editor as TiptapEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
@@ -34,6 +34,7 @@ import { fileBrowserSuggestion } from '../extensions/fileBrowserSuggestion';
 import { SlashCommandExtension } from '../extensions/slashCommandExtension';
 import { slashCommandSuggestion } from '../extensions/slashCommandSuggestion';
 import BubbleToolbar from './BubbleToolbar';
+import ContextMenu from './ContextMenu';
 
 interface EditorProps {
   content: string;
@@ -202,6 +203,13 @@ export default function Editor({ content, fileType, baseUri, showInvisible, onEd
     };
   }, [editor]);
 
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
+
+  const handleContextMenu = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    setContextMenu({ x: e.clientX, y: e.clientY });
+  }, []);
+
   const handleContainerClick = useCallback((e: React.MouseEvent) => {
     // If clicking empty space below content, focus editor at end
     if (editor && !editor.isDestroyed && e.target === e.currentTarget) {
@@ -210,9 +218,17 @@ export default function Editor({ content, fileType, baseUri, showInvisible, onEd
   }, [editor]);
 
   return (
-    <div className={`editor-container ${showInvisible ? 'show-invisible' : ''}`} onClick={handleContainerClick}>
+    <div className={`editor-container ${showInvisible ? 'show-invisible' : ''}`} onClick={handleContainerClick} onContextMenu={handleContextMenu}>
       <EditorContent editor={editor} />
       {editor && <BubbleToolbar editor={editor} />}
+      {contextMenu && editor && (
+        <ContextMenu
+          editor={editor}
+          x={contextMenu.x}
+          y={contextMenu.y}
+          onClose={() => setContextMenu(null)}
+        />
+      )}
     </div>
   );
 }
