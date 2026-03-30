@@ -884,6 +884,13 @@
 .outline-level-4 { padding-left: 48px; font-size: 11px; opacity: 0.8; }
 
 /* Mermaid diagrams */
+.mermaid-renderer {
+  position: relative;
+  background: var(--vscode-textCodeBlock-background, #1e1e1e);
+  border-radius: 0 0 4px 4px;
+  overflow: hidden;
+}
+
 .mermaid-preview {
   padding: 16px;
   background: var(--vscode-textCodeBlock-background, #1e1e1e);
