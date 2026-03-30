@@ -235,13 +235,23 @@ export default function Editor({ content, fileType, baseUri, showInvisible, onEd
     e.preventDefault();
     e.stopPropagation();
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      const base64 = (reader.result as string).split(',')[1]; // Remove data:...;base64, prefix
-      const msg: WebviewMessage = { type: 'dropImage', fileName: imageFile.name, data: base64 };
-      vscode.postMessage(msg);
-    };
-    reader.readAsDataURL(imageFile);
+    // Try to read the file — may fail in VS Code webview due to Electron security restrictions
+    try {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = reader.result as string;
+        if (!result || !result.includes(',')) return;
+        const base64 = result.split(',')[1];
+        const msg: WebviewMessage = { type: 'dropImage', fileName: imageFile.name, data: base64 };
+        vscode.postMessage(msg);
+      };
+      reader.onerror = () => {
+        // Silently fail — VS Code webview may not support file reading from drops
+      };
+      reader.readAsDataURL(imageFile);
+    } catch {
+      // Drop not supported in this environment
+    }
   }, []);
 
   const handleDragOver = useCallback((e: React.DragEvent) => {

@@ -94,6 +94,7 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
         enableTypography: config.get('enableTypography', true),
         enableSlashCommands: config.get('enableSlashCommands', true),
         enableFileBrowser: config.get('enableFileBrowser', true),
+        imageBehavior: config.get('imageBehavior', 'copy'),
       };
       webview.postMessage({ type: 'settings', settings });
     };
@@ -151,24 +152,12 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
             if (uris && uris.length > 0) {
               const sourceUri = uris[0];
               const docDir = vscode.Uri.joinPath(document.uri, '..');
-              const assetsDir = vscode.Uri.joinPath(docDir, 'assets');
-
-              try {
-                await vscode.workspace.fs.createDirectory(assetsDir);
-              } catch {
-                // Directory may already exist
-              }
-
               const originalName = sourceUri.fsPath.split(/[/\\]/).pop() || 'image.png';
-              const newFilename = ImageHandler.generateAssetFilename(originalName);
-              const destUri = vscode.Uri.joinPath(assetsDir, newFilename);
+              const imageBehavior = vscode.workspace.getConfiguration('notnotepad').get('imageBehavior', 'copy');
 
-              try {
-                await vscode.workspace.fs.copy(sourceUri, destUri);
-                const relativePath = ImageHandler.computeRelativePath(
-                  docDir.fsPath,
-                  destUri.fsPath
-                );
+              if (imageBehavior === 'reference') {
+                // Just compute the relative path from doc to the selected file
+                const relativePath = ImageHandler.computeRelativePath(docDir.fsPath, sourceUri.fsPath);
                 const alt = ImageHandler.getAltText(originalName);
                 const response: ExtensionMessage = {
                   type: 'imageInserted',
@@ -176,10 +165,37 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
                   alt,
                 };
                 webview.postMessage(response);
-              } catch (err) {
-                vscode.window.showErrorMessage(
-                  `Failed to copy image: ${err instanceof Error ? err.message : 'Unknown error'}`
-                );
+              } else {
+                // Copy behavior — save to assets/ folder
+                const assetsDir = vscode.Uri.joinPath(docDir, 'assets');
+
+                try {
+                  await vscode.workspace.fs.createDirectory(assetsDir);
+                } catch {
+                  // Directory may already exist
+                }
+
+                const newFilename = ImageHandler.generateAssetFilename(originalName);
+                const destUri = vscode.Uri.joinPath(assetsDir, newFilename);
+
+                try {
+                  await vscode.workspace.fs.copy(sourceUri, destUri);
+                  const relativePath = ImageHandler.computeRelativePath(
+                    docDir.fsPath,
+                    destUri.fsPath
+                  );
+                  const alt = ImageHandler.getAltText(originalName);
+                  const response: ExtensionMessage = {
+                    type: 'imageInserted',
+                    src: relativePath,
+                    alt,
+                  };
+                  webview.postMessage(response);
+                } catch (err) {
+                  vscode.window.showErrorMessage(
+                    `Failed to copy image: ${err instanceof Error ? err.message : 'Unknown error'}`
+                  );
+                }
               }
             }
           }
@@ -224,13 +240,32 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
           const relativePath = message.relativePath;
           const docDir = vscode.Uri.joinPath(document.uri, '..');
           const sourceUri = vscode.Uri.joinPath(docDir, relativePath);
+          const imageBehaviorResolve = vscode.workspace.getConfiguration('notnotepad').get('imageBehavior', 'copy');
 
           // Check if the file exists
           try {
             await vscode.workspace.fs.stat(sourceUri);
-            // File exists in the document's directory tree — use relative path directly
-            const alt = relativePath.split(/[/\\]/).pop()?.replace(/\.[^.]+$/, '') || 'image';
-            webview.postMessage({ type: 'imageInserted', src: './' + relativePath.replace(/\\/g, '/'), alt });
+
+            if (imageBehaviorResolve === 'reference') {
+              // Reference in place — just use relative path
+              const alt = relativePath.split(/[/\\]/).pop()?.replace(/\.[^.]+$/, '') || 'image';
+              webview.postMessage({ type: 'imageInserted', src: './' + relativePath.replace(/\\/g, '/'), alt });
+            } else {
+              // Copy to assets
+              const assetsDir = vscode.Uri.joinPath(docDir, 'assets');
+              try {
+                await vscode.workspace.fs.createDirectory(assetsDir);
+              } catch { /* may already exist */ }
+
+              const fileName = relativePath.split(/[/\\]/).pop() || 'image.png';
+              const newFilename = ImageHandler.generateAssetFilename(fileName);
+              const destUri = vscode.Uri.joinPath(assetsDir, newFilename);
+
+              await vscode.workspace.fs.copy(sourceUri, destUri);
+              const destRelative = ImageHandler.computeRelativePath(docDir.fsPath, destUri.fsPath);
+              const alt = ImageHandler.getAltText(fileName);
+              webview.postMessage({ type: 'imageInserted', src: destRelative, alt });
+            }
           } catch {
             vscode.window.showErrorMessage(`Image not found: ${relativePath}`);
           }
@@ -240,6 +275,10 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
         case 'dropImage': {
           const { fileName, data } = message as any;
           const docDir = vscode.Uri.joinPath(document.uri, '..');
+          const imageBehaviorDrop = vscode.workspace.getConfiguration('notnotepad').get('imageBehavior', 'copy');
+
+          // Dropped images always come as base64 data, so we must write them somewhere.
+          // Even in 'reference' mode, we save to assets since there's no original file path.
           const assetsDir = vscode.Uri.joinPath(docDir, 'assets');
 
           try {

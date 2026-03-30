@@ -88,6 +88,12 @@
           "type": "boolean",
           "default": true,
           "description": "Enable @ file browser for image insertion"
+        },
+        "notnotepad.imageBehavior": {
+          "type": "string",
+          "enum": ["copy", "reference"],
+          "default": "copy",
+          "description": "When inserting local images: 'copy' saves to assets/ folder, 'reference' uses the original file path"
         }
       }
     },
