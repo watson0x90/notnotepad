@@ -1,4 +1,37 @@
+# Dependencies
 node_modules/
+
+# Build output
 dist/
+
+# Packaged extension
 *.vsix
+
+# VS Code workspace settings (user-specific)
+.vscode/
+
+# Brainstorming / superpowers sessions
 .superpowers/
+
+# Reference repos (large, cloned locally for dev)
+code_references/
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment
+.env
+.env.local
+
+# TypeScript incremental build
+*.tsbuildinfo
+
+# Test output
+coverage/
+.vscode-test/
