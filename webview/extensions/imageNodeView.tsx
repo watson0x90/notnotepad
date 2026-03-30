@@ -1,5 +1,5 @@
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react';
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 
 // Resolve a relative image src to a webview-safe URI
 function resolveImageSrc(src: string, baseUri: string): string {
@@ -41,7 +41,22 @@ export function ImageNodeView({ node, updateAttributes, selected }: NodeViewProp
   const width = node.attrs.width;
   const resolvedSrc = resolveImageSrc(src, _baseUri);
   const [isResizing, setIsResizing] = useState(false);
+  const [showMenu, setShowMenu] = useState<{ x: number; y: number } | null>(null);
   const imgRef = useRef<HTMLImageElement>(null);
+
+  // Close context menu on outside click
+  useEffect(() => {
+    if (!showMenu) return;
+    const close = () => setShowMenu(null);
+    document.addEventListener('click', close);
+    return () => document.removeEventListener('click', close);
+  }, [showMenu]);
+
+  const handleContextMenu = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setShowMenu({ x: e.clientX, y: e.clientY });
+  };
 
   const handleResizeStart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -74,6 +89,7 @@ export function ImageNodeView({ node, updateAttributes, selected }: NodeViewProp
           title={title}
           style={{ width: '100%', height: 'auto', borderRadius: '4px', display: 'block' }}
           draggable={false}
+          onContextMenu={handleContextMenu}
         />
         {selected && (
           <div
@@ -82,6 +98,33 @@ export function ImageNodeView({ node, updateAttributes, selected }: NodeViewProp
           />
         )}
       </div>
+      {showMenu && (
+        <div className="image-context-menu" style={{ position: 'fixed', left: showMenu.x, top: showMenu.y, zIndex: 1000 }}>
+          <button onClick={() => { updateAttributes({ width: null }); setShowMenu(null); }}>
+            Original Size
+          </button>
+          <button onClick={() => {
+            const naturalWidth = imgRef.current?.naturalWidth || 800;
+            updateAttributes({ width: Math.round(naturalWidth * 0.25) });
+            setShowMenu(null);
+          }}>25%</button>
+          <button onClick={() => {
+            const naturalWidth = imgRef.current?.naturalWidth || 800;
+            updateAttributes({ width: Math.round(naturalWidth * 0.5) });
+            setShowMenu(null);
+          }}>50%</button>
+          <button onClick={() => {
+            const naturalWidth = imgRef.current?.naturalWidth || 800;
+            updateAttributes({ width: Math.round(naturalWidth * 0.75) });
+            setShowMenu(null);
+          }}>75%</button>
+          <button onClick={() => {
+            const naturalWidth = imgRef.current?.naturalWidth || 800;
+            updateAttributes({ width: naturalWidth });
+            setShowMenu(null);
+          }}>100%</button>
+        </div>
+      )}
     </NodeViewWrapper>
   );
 }

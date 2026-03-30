@@ -651,6 +651,32 @@
   background: var(--vscode-button-background);
 }
 
+/* Image context menu */
+.image-context-menu {
+  background: var(--vscode-menu-background, var(--vscode-editorWidget-background));
+  border: 1px solid var(--vscode-menu-border, var(--vscode-editorWidget-border));
+  border-radius: 5px;
+  padding: 4px 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  min-width: 120px;
+}
+
+.image-context-menu button {
+  display: block;
+  width: 100%;
+  padding: 5px 16px;
+  border: none;
+  background: transparent;
+  color: var(--vscode-menu-foreground, var(--vscode-foreground));
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.image-context-menu button:hover {
+  background: var(--vscode-menu-selectionBackground, var(--vscode-list-hoverBackground));
+}
+
 /* Code block with language picker */
 .code-block-node-view {
   position: relative;
