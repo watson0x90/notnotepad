@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { getVsCodeApi } from './lib/vscodeApi';
 import type { ExtensionMessage, WebviewMessage } from '@shared/protocol';
 import Editor from './components/Editor';
@@ -6,7 +6,6 @@ import Ribbon from './components/Ribbon';
 import TxtBanner from './components/TxtBanner';
 import StatusBar from './components/StatusBar';
 import SourceEditor from './components/SourceEditor';
-import { textToHtml } from './lib/textToHtml';
 import type { Editor as TiptapEditor } from '@tiptap/react';
 import './styles/editor.css';
 
@@ -21,6 +20,13 @@ export default function App() {
   const [viewMode, setViewMode] = useState<'rich' | 'source' | 'split'>('rich');
   const [sourceContent, setSourceContent] = useState<string>('');
   const [showInvisible, setShowInvisible] = useState(false);
+
+  // Ref to always have the latest editor instance without stale closures
+  const editorRef = useRef<TiptapEditor | null>(null);
+  const fileTypeRef = useRef(fileType);
+
+  useEffect(() => { editorRef.current = editorInstance; }, [editorInstance]);
+  useEffect(() => { fileTypeRef.current = fileType; }, [fileType]);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent<ExtensionMessage>) => {
@@ -39,10 +45,8 @@ export default function App() {
     };
 
     window.addEventListener('message', handleMessage);
-
     const readyMsg: WebviewMessage = { type: 'ready' };
     vscode.postMessage(readyMsg);
-
     return () => window.removeEventListener('message', handleMessage);
   }, []);
 
@@ -51,46 +55,57 @@ export default function App() {
     vscode.postMessage(msg);
   }, []);
 
-  const syncToSource = useCallback(() => {
-    if (editorInstance && !editorInstance.isDestroyed) {
-      const md = fileType === 'md'
-        ? editorInstance.getMarkdown()
-        : editorInstance.getText();
-      setSourceContent(md);
-    }
-  }, [editorInstance, fileType]);
+  // Get current content from the editor (always fresh, no stale closures)
+  const getEditorContent = useCallback((): string => {
+    const editor = editorRef.current;
+    if (!editor || editor.isDestroyed) return '';
+    return fileTypeRef.current === 'md'
+      ? editor.getMarkdown()
+      : editor.getText();
+  }, []);
 
-  const syncFromSource = useCallback(() => {
-    if (editorInstance && !editorInstance.isDestroyed) {
-      if (fileType === 'md') {
-        editorInstance.commands.setContent(sourceContent, { contentType: 'markdown' });
-      } else {
-        editorInstance.commands.setContent(textToHtml(sourceContent));
-      }
+  // Set editor content from source string
+  const setEditorContent = useCallback((source: string) => {
+    const editor = editorRef.current;
+    if (!editor || editor.isDestroyed) return;
+    if (fileTypeRef.current === 'md') {
+      editor.commands.setContent(source, { contentType: 'markdown' });
+    } else {
+      editor.commands.setContent(source || '<p></p>');
     }
-  }, [editorInstance, fileType, sourceContent]);
+  }, []);
 
   const handleViewModeChange = useCallback((newMode: 'rich' | 'source' | 'split') => {
+    // When entering source or split, snapshot the editor content
     if (newMode === 'source' || newMode === 'split') {
-      syncToSource();
+      setSourceContent(getEditorContent());
     }
-    if ((viewMode === 'source') && (newMode === 'rich')) {
-      setTimeout(() => syncFromSource(), 0);
+    // When leaving source mode back to rich, push source into editor
+    if (newMode === 'rich') {
+      // Use functional state update to get the latest sourceContent
+      setSourceContent(prev => {
+        // Defer the editor update to after React renders
+        requestAnimationFrame(() => setEditorContent(prev));
+        return prev;
+      });
     }
     setViewMode(newMode);
-  }, [viewMode, syncToSource, syncFromSource]);
+  }, [getEditorContent, setEditorContent]);
 
   const handleSourceChange = useCallback((newSource: string) => {
     setSourceContent(newSource);
+    // Save to disk
     handleEdit(newSource);
-    if (viewMode === 'split' && editorInstance && !editorInstance.isDestroyed) {
-      if (fileType === 'md') {
-        editorInstance.commands.setContent(newSource, { contentType: 'markdown' });
+    // In split mode, also update the rich editor live
+    const editor = editorRef.current;
+    if (editor && !editor.isDestroyed) {
+      if (fileTypeRef.current === 'md') {
+        editor.commands.setContent(newSource, { contentType: 'markdown' });
       } else {
-        editorInstance.commands.setContent(textToHtml(newSource));
+        editor.commands.setContent(newSource || '<p></p>');
       }
     }
-  }, [viewMode, editorInstance, fileType, handleEdit]);
+  }, [handleEdit]);
 
   if (!ready) {
     return (
@@ -106,6 +121,11 @@ export default function App() {
     );
   }
 
+  // Editor is ALWAYS mounted to preserve Tiptap state.
+  // We use CSS display to hide it when not visible.
+  const showRichEditor = viewMode === 'rich' || viewMode === 'split';
+  const showSourceEditor = viewMode === 'source' || viewMode === 'split';
+
   return (
     <div className="notnotepad" style={{
       display: 'flex',
@@ -113,28 +133,17 @@ export default function App() {
       height: '100vh',
       overflow: 'hidden',
     }}>
-      <Ribbon editor={editorInstance} fileType={fileType} viewMode={viewMode} onViewModeChange={handleViewModeChange} showInvisible={showInvisible} onToggleInvisible={() => setShowInvisible(!showInvisible)} />
+      <Ribbon
+        editor={editorInstance}
+        fileType={fileType}
+        viewMode={viewMode}
+        onViewModeChange={handleViewModeChange}
+        showInvisible={showInvisible}
+        onToggleInvisible={() => setShowInvisible(!showInvisible)}
+      />
       {fileType === 'txt' && <TxtBanner />}
 
-      {viewMode === 'rich' && (
-        <Editor
-          content={content}
-          fileType={fileType}
-          baseUri={baseUri}
-          showInvisible={showInvisible}
-          onEdit={handleEdit}
-          onEditorReady={setEditorInstance}
-        />
-      )}
-
-      {viewMode === 'source' && (
-        <SourceEditor
-          content={sourceContent}
-          onChange={handleSourceChange}
-        />
-      )}
-
-      {viewMode === 'split' && (
+      {viewMode === 'split' ? (
         <div className="split-view">
           <SourceEditor
             content={sourceContent}
@@ -150,6 +159,28 @@ export default function App() {
             onEditorReady={setEditorInstance}
           />
         </div>
+      ) : (
+        <>
+          {/* Rich editor — always mounted, hidden via CSS when in source mode */}
+          <div style={{ display: showRichEditor ? 'flex' : 'none', flex: 1, overflow: 'hidden' }}>
+            <Editor
+              content={content}
+              fileType={fileType}
+              baseUri={baseUri}
+              showInvisible={showInvisible}
+              onEdit={handleEdit}
+              onEditorReady={setEditorInstance}
+            />
+          </div>
+
+          {/* Source editor */}
+          {showSourceEditor && (
+            <SourceEditor
+              content={sourceContent}
+              onChange={handleSourceChange}
+            />
+          )}
+        </>
       )}
 
       <StatusBar editor={editorInstance} />
