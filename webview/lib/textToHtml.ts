@@ -6,6 +6,9 @@ export function textToHtml(text: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .split('\n')
-    .map(line => `<p>${line || '<br>'}</p>`)
+    .map(line => {
+      const escaped = line || '<br>';
+      return '<p>' + escaped.replace(/^ +/, m => '&nbsp;'.repeat(m.length)) + '</p>';
+    })
     .join('');
 }

@@ -9,7 +9,7 @@ describe('validateImagePath', () => {
     expect(r.type).toBe('url');
   });
 
-  it('accepts http URL', () => {
+  it('accepts http (non-SSL) URL', () => {
     const r = validateImagePath('http://example.com/img.png');
     expect(r.valid).toBe(true);
     expect(r.type).toBe('url');

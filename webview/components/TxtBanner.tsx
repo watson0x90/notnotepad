@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function TxtBanner() {
+function TxtBanner() {
   return (
     <div className="txt-banner" style={{
       padding: '6px 16px',
@@ -17,3 +17,5 @@ export default function TxtBanner() {
     </div>
   );
 }
+
+export default React.memo(TxtBanner);

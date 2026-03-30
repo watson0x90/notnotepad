@@ -5,7 +5,7 @@ interface StatusBarProps {
   editor: Editor | null;
 }
 
-export default function StatusBar({ editor }: StatusBarProps) {
+function StatusBar({ editor }: StatusBarProps) {
   const [words, setWords] = useState(0);
   const [chars, setChars] = useState(0);
 
@@ -31,3 +31,5 @@ export default function StatusBar({ editor }: StatusBarProps) {
     </div>
   );
 }
+
+export default React.memo(StatusBar);

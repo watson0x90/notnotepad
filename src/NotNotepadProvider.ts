@@ -7,6 +7,7 @@ import { isWebviewMessage } from './shared/protocol';
 export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
   private static readonly viewType = 'notnotepad.editor';
   private documentSkipCounts = new Map<string, number>();
+  private documentPanelCounts = new Map<string, number>();
 
   constructor(private readonly context: vscode.ExtensionContext) {}
 
@@ -48,6 +49,7 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
     if (!this.documentSkipCounts.has(docKey)) {
       this.documentSkipCounts.set(docKey, 0);
     }
+    this.documentPanelCounts.set(docKey, (this.documentPanelCounts.get(docKey) || 0) + 1);
     let storedFrontmatter: string | null = null;
 
     // Extract frontmatter on first load
@@ -94,7 +96,10 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
             newContent
           );
           this.documentSkipCounts.set(docKey, (this.documentSkipCounts.get(docKey) || 0) + 1);
-          await vscode.workspace.applyEdit(edit);
+          const success = await vscode.workspace.applyEdit(edit);
+          if (!success) {
+            this.documentSkipCounts.set(docKey, (this.documentSkipCounts.get(docKey) || 0) - 1);
+          }
           break;
         }
 
@@ -239,6 +244,13 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
       messageDisposable.dispose();
       changeDisposable.dispose();
       themeDisposable.dispose();
+      const remaining = (this.documentPanelCounts.get(docKey) || 1) - 1;
+      if (remaining <= 0) {
+        this.documentPanelCounts.delete(docKey);
+        this.documentSkipCounts.delete(docKey);
+      } else {
+        this.documentPanelCounts.set(docKey, remaining);
+      }
     });
   }
 

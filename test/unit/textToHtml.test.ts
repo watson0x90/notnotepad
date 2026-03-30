@@ -26,7 +26,7 @@ describe('textToHtml', () => {
     expect(textToHtml('')).toBe('<p><br></p>');
   });
 
-  it('preserves spaces', () => {
-    expect(textToHtml('  indented')).toBe('<p>  indented</p>');
+  it('preserves leading spaces as nbsp', () => {
+    expect(textToHtml('  indented')).toBe('<p>&nbsp;&nbsp;indented</p>');
   });
 });

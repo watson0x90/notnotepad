@@ -1,17 +1,14 @@
-import React, { useRef } from 'react';
+import React from 'react';
 
 interface SourceEditorProps {
   content: string;
   onChange: (content: string) => void;
 }
 
-export default function SourceEditor({ content, onChange }: SourceEditorProps) {
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-
+function SourceEditor({ content, onChange }: SourceEditorProps) {
   return (
     <div className="source-editor">
       <textarea
-        ref={textareaRef}
         className="source-textarea"
         value={content}
         onChange={(e) => onChange(e.target.value)}
@@ -20,3 +17,5 @@ export default function SourceEditor({ content, onChange }: SourceEditorProps) {
     </div>
   );
 }
+
+export default React.memo(SourceEditor);

@@ -55,6 +55,8 @@ export default function App() {
       switch (msg.type) {
         case 'init':
           setContent(msg.content);
+          setSourceContent(msg.content);
+          sourceContentRef.current = msg.content;
           setFileType(msg.fileType);
           setBaseUri(msg.baseUri);
           setReady(true);
@@ -98,6 +100,8 @@ export default function App() {
     }
   }, []);
 
+  const handleToggleInvisible = useCallback(() => setShowInvisible(prev => !prev), []);
+
   const handleViewModeChange = useCallback((newMode: 'rich' | 'source' | 'split') => {
     // When entering source or split, snapshot the editor content
     if (newMode === 'source' || newMode === 'split') {
@@ -138,20 +142,22 @@ export default function App() {
     }, 300);
 
     // Debounce rich editor sync in split mode (500ms, heavier operation)
-    if (richSyncRef.current) {
-      clearTimeout(richSyncRef.current);
-    }
-    richSyncRef.current = setTimeout(() => {
-      const editor = editorRef.current;
-      if (editor && !editor.isDestroyed) {
-        if (fileTypeRef.current === 'md') {
-          editor.commands.setContent(newSource, { contentType: 'markdown' });
-        } else {
-          editor.commands.setContent(newSource || '<p></p>');
-        }
+    if (viewModeRef.current === 'split') {
+      if (richSyncRef.current) {
+        clearTimeout(richSyncRef.current);
       }
-      richSyncRef.current = undefined;
-    }, 500);
+      richSyncRef.current = setTimeout(() => {
+        const editor = editorRef.current;
+        if (editor && !editor.isDestroyed) {
+          if (fileTypeRef.current === 'md') {
+            editor.commands.setContent(newSource, { contentType: 'markdown' });
+          } else {
+            editor.commands.setContent(newSource || '<p></p>');
+          }
+        }
+        richSyncRef.current = undefined;
+      }, 500);
+    }
   }, [handleEdit]);
 
   if (!ready) {
@@ -185,7 +191,7 @@ export default function App() {
         viewMode={viewMode}
         onViewModeChange={handleViewModeChange}
         showInvisible={showInvisible}
-        onToggleInvisible={() => setShowInvisible(!showInvisible)}
+        onToggleInvisible={handleToggleInvisible}
       />
       {fileType === 'txt' && <TxtBanner />}
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useMemo, useCallback } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import type { Editor as TiptapEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
@@ -113,7 +113,7 @@ export default function Editor({ content, fileType, baseUri, showInvisible, onEd
   useEffect(() => { fileTypeRef.current = fileType; }, [fileType]);
   useEffect(() => { onEditRef.current = onEdit; }, [onEdit]);
 
-  const extensions = fileType === 'md'
+  const extensions = useMemo(() => fileType === 'md'
     ? [
         ...baseExtensions,
         Markdown.configure({
@@ -122,7 +122,7 @@ export default function Editor({ content, fileType, baseUri, showInvisible, onEd
           transformCopiedText: true,
         }),
       ]
-    : baseExtensions;
+    : baseExtensions, [fileType]);
 
   const editor = useEditor({
     extensions,
@@ -202,12 +202,12 @@ export default function Editor({ content, fileType, baseUri, showInvisible, onEd
     };
   }, [editor]);
 
-  const handleContainerClick = (e: React.MouseEvent) => {
+  const handleContainerClick = useCallback((e: React.MouseEvent) => {
     // If clicking empty space below content, focus editor at end
     if (editor && !editor.isDestroyed && e.target === e.currentTarget) {
       editor.commands.focus('end');
     }
-  };
+  }, [editor]);
 
   return (
     <div className={`editor-container ${showInvisible ? 'show-invisible' : ''}`} onClick={handleContainerClick}>

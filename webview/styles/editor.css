@@ -508,7 +508,6 @@
 .split-divider {
   width: 4px;
   background: var(--vscode-editorGroup-border);
-  cursor: col-resize;
   flex-shrink: 0;
 }
 
