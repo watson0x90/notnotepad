@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import type { Editor } from '@tiptap/react';
-import { getVsCodeApi } from '../lib/vscodeApi';
+import { getVsCodeApi } from '../../lib/vscodeApi';
 import type { WebviewMessage } from '@shared/protocol';
 
 interface ImageDialogProps {

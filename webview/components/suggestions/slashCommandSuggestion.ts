@@ -1,6 +1,6 @@
 import { ReactRenderer } from '@tiptap/react';
 import tippy, { type Instance as TippyInstance } from 'tippy.js';
-import SlashCommandPopup, { type SlashCommandPopupRef } from '../components/SlashCommandPopup';
+import SlashCommandPopup, { type SlashCommandPopupRef } from './SlashCommandPopup';
 import type { SuggestionOptions, SuggestionProps, SuggestionKeyDownProps } from '@tiptap/suggestion';
 
 export const slashCommandSuggestion: Partial<SuggestionOptions> = {

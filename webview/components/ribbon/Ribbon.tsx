@@ -1,11 +1,11 @@
 import React, { useCallback, useState } from 'react';
 import type { Editor } from '@tiptap/react';
-import { useEditorState } from '../hooks/useEditorState';
+import { useEditorState } from '../../hooks/useEditorState';
 import LinkPopover from './LinkPopover';
 import TablePicker from './TablePicker';
 import ImageDialog from './ImageDialog';
 import EmojiPicker from './EmojiPicker';
-import '../styles/ribbon.css';
+import '../../styles/ribbon.css';
 
 interface RibbonProps {
   editor: Editor | null;

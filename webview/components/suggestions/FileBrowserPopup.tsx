@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
-import { getVsCodeApi } from '../lib/vscodeApi';
+import { getVsCodeApi } from '../../lib/vscodeApi';
 import type { WebviewMessage } from '@shared/protocol';
 
 const vscode = getVsCodeApi();

@@ -1,6 +1,6 @@
 import { ReactRenderer } from '@tiptap/react';
 import tippy, { type Instance as TippyInstance } from 'tippy.js';
-import FileBrowserPopup, { type FileBrowserPopupRef } from '../components/FileBrowserPopup';
+import FileBrowserPopup, { type FileBrowserPopupRef } from './FileBrowserPopup';
 import type { SuggestionOptions, SuggestionProps, SuggestionKeyDownProps } from '@tiptap/suggestion';
 
 export const fileBrowserSuggestion: Partial<SuggestionOptions> = {

@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { getVsCodeApi } from './lib/vscodeApi';
 import type { ExtensionMessage, WebviewMessage } from '@shared/protocol';
-import Editor from './components/Editor';
-import Ribbon from './components/Ribbon';
-import TxtBanner from './components/TxtBanner';
-import StatusBar from './components/StatusBar';
-import SourceEditor from './components/SourceEditor';
-import FindReplaceBar from './components/FindReplaceBar';
-import OutlinePanel from './components/OutlinePanel';
+import Editor from './components/editor/Editor';
+import Ribbon from './components/ribbon/Ribbon';
+import TxtBanner from './components/panels/TxtBanner';
+import StatusBar from './components/panels/StatusBar';
+import SourceEditor from './components/panels/SourceEditor';
+import FindReplaceBar from './components/editor/FindReplaceBar';
+import OutlinePanel from './components/panels/OutlinePanel';
 import type { Editor as TiptapEditor } from '@tiptap/react';
 import './styles/editor.css';
 
