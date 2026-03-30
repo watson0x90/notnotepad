@@ -1,6 +1,6 @@
 // Extension Host → Webview
 export type ExtensionMessage =
-  | { type: 'init'; content: string; fileType: 'md' | 'txt' }
+  | { type: 'init'; content: string; fileType: 'md' | 'txt'; baseUri: string }
   | { type: 'update'; content: string }
   | { type: 'theme'; theme: 'light' | 'dark' | 'high-contrast' }
   | { type: 'imageInserted'; src: string; alt: string }
@@ -21,7 +21,7 @@ export function isExtensionMessage(msg: unknown): msg is ExtensionMessage {
   const m = msg as Record<string, unknown>;
   switch (m.type) {
     case 'init':
-      return typeof m.content === 'string' && (m.fileType === 'md' || m.fileType === 'txt');
+      return typeof m.content === 'string' && (m.fileType === 'md' || m.fileType === 'txt') && typeof m.baseUri === 'string';
     case 'update':
       return typeof m.content === 'string';
     case 'theme':

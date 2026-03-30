@@ -27,16 +27,22 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
     _token: vscode.CancellationToken
   ): void {
     const webview = webviewPanel.webview;
+    const docDir = vscode.Uri.joinPath(document.uri, '..');
+    const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri;
+
     webview.options = {
       enableScripts: true,
       localResourceRoots: [
         vscode.Uri.joinPath(this.context.extensionUri, 'dist', 'webview'),
+        docDir,
+        ...(workspaceRoot ? [workspaceRoot] : []),
       ],
     };
 
     webview.html = this.getHtmlForWebview(webview);
 
     const fileType = document.uri.fsPath.endsWith('.md') ? 'md' : 'txt';
+    const baseUri = webview.asWebviewUri(docDir).toString();
     let skipUpdateCount = 0;
     let storedFrontmatter: string | null = null;
 
@@ -52,7 +58,7 @@ export class NotNotepadProvider implements vscode.CustomTextEditorProvider {
         const { body } = FrontmatterHandler.extract(content);
         content = body;
       }
-      const msg: ExtensionMessage = { type: 'init', content, fileType };
+      const msg: ExtensionMessage = { type: 'init', content, fileType, baseUri };
       webview.postMessage(msg);
     };
 

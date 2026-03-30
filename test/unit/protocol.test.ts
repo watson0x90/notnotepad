@@ -8,7 +8,7 @@ import {
 
 describe('ExtensionMessage type guards', () => {
   it('accepts valid init message', () => {
-    const msg: ExtensionMessage = { type: 'init', content: '# Hello', fileType: 'md' };
+    const msg: ExtensionMessage = { type: 'init', content: '# Hello', fileType: 'md', baseUri: 'vscode-webview-resource://test' };
     expect(isExtensionMessage(msg)).toBe(true);
   });
 

@@ -12,6 +12,7 @@ const vscode = getVsCodeApi();
 export default function App() {
   const [content, setContent] = useState<string>('');
   const [fileType, setFileType] = useState<'md' | 'txt'>('md');
+  const [baseUri, setBaseUri] = useState<string>('');
   const [ready, setReady] = useState(false);
   const [editorInstance, setEditorInstance] = useState<TiptapEditor | null>(null);
 
@@ -22,6 +23,7 @@ export default function App() {
         case 'init':
           setContent(msg.content);
           setFileType(msg.fileType);
+          setBaseUri(msg.baseUri);
           setReady(true);
           break;
         case 'update':
@@ -69,6 +71,7 @@ export default function App() {
       <Editor
         content={content}
         fileType={fileType}
+        baseUri={baseUri}
         onEdit={handleEdit}
         onEditorReady={setEditorInstance}
       />

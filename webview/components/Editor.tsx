@@ -8,6 +8,8 @@ import { common, createLowlight } from 'lowlight';
 import Underline from '@tiptap/extension-underline';
 import Link from '@tiptap/extension-link';
 import Image from '@tiptap/extension-image';
+import { ReactNodeViewRenderer } from '@tiptap/react';
+import { ImageNodeView, setImageBaseUri } from '../extensions/imageNodeView';
 import { Table } from '@tiptap/extension-table';
 import { TableRow } from '@tiptap/extension-table';
 import { TableCell } from '@tiptap/extension-table';
@@ -30,6 +32,7 @@ import { fileBrowserSuggestion } from '../extensions/fileBrowserSuggestion';
 interface EditorProps {
   content: string;
   fileType: 'md' | 'txt';
+  baseUri: string;
   onEdit: (content: string) => void;
   onEditorReady?: (editor: TiptapEditor) => void;
 }
@@ -57,7 +60,11 @@ const baseExtensions = [
   TextAlign.configure({
     types: ['heading', 'paragraph'],
   }),
-  Image.configure({
+  Image.extend({
+    addNodeView() {
+      return ReactNodeViewRenderer(ImageNodeView);
+    },
+  }).configure({
     inline: false,
     allowBase64: false,
   }),
@@ -77,7 +84,13 @@ const baseExtensions = [
   }),
 ];
 
-export default function Editor({ content, fileType, onEdit, onEditorReady }: EditorProps) {
+export default function Editor({ content, fileType, baseUri, onEdit, onEditorReady }: EditorProps) {
+  // Set the base URI for image resolution
+  useEffect(() => {
+    if (baseUri) {
+      setImageBaseUri(baseUri);
+    }
+  }, [baseUri]);
   const debounceTimer = useRef<ReturnType<typeof setTimeout>>();
   const isExternalUpdate = useRef(false);
   const lastExternalContent = useRef<string>(content);
