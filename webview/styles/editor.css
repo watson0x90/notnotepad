@@ -277,3 +277,65 @@
 .editor-container .tiptap pre code .hljs-addition {
   color: #73c991;
 }
+
+/* @ File Browser Popup */
+.file-browser-popup {
+  background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+  border: 1px solid var(--vscode-editorWidget-border, var(--vscode-editorGroup-border));
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  max-height: 250px;
+  overflow-y: auto;
+  padding: 4px;
+  min-width: 220px;
+}
+
+.file-browser-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--vscode-foreground);
+}
+
+.file-browser-item:hover,
+.file-browser-item.selected {
+  background: var(--vscode-list-hoverBackground, rgba(255, 255, 255, 0.05));
+}
+
+.file-browser-item.is-directory {
+  opacity: 0.85;
+}
+
+.file-browser-icon {
+  flex-shrink: 0;
+  font-size: 14px;
+}
+
+.file-browser-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.file-browser-hint {
+  font-size: 11px;
+  opacity: 0.5;
+  flex-shrink: 0;
+}
+
+/* tippy theme for file browser */
+.tippy-box[data-theme~='file-browser'] {
+  background: transparent;
+  border: none;
+  padding: 0;
+  box-shadow: none;
+}
+
+.tippy-box[data-theme~='file-browser'] .tippy-content {
+  padding: 0;
+}

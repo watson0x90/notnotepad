@@ -24,6 +24,8 @@ import TaskItem from '@tiptap/extension-task-item';
 import { Color } from '@tiptap/extension-color';
 import { TextStyle } from '@tiptap/extension-text-style';
 import { textToHtml } from '../lib/textToHtml';
+import { FileBrowserExtension } from '../extensions/fileBrowserExtension';
+import { fileBrowserSuggestion } from '../extensions/fileBrowserSuggestion';
 
 interface EditorProps {
   content: string;
@@ -70,6 +72,9 @@ const baseExtensions = [
   }),
   TextStyle,
   Color,
+  FileBrowserExtension.configure({
+    suggestion: fileBrowserSuggestion,
+  }),
 ];
 
 export default function Editor({ content, fileType, onEdit, onEditorReady }: EditorProps) {
