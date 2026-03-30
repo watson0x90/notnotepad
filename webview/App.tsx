@@ -4,6 +4,7 @@ import type { ExtensionMessage, WebviewMessage } from '@shared/protocol';
 import Editor from './components/Editor';
 import Ribbon from './components/Ribbon';
 import TxtBanner from './components/TxtBanner';
+import StatusBar from './components/StatusBar';
 import type { Editor as TiptapEditor } from '@tiptap/react';
 import './styles/editor.css';
 
@@ -75,6 +76,7 @@ export default function App() {
         onEdit={handleEdit}
         onEditorReady={setEditorInstance}
       />
+      <StatusBar editor={editorInstance} />
     </div>
   );
 }
