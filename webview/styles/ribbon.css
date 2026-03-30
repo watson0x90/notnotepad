@@ -233,6 +233,64 @@
   white-space: nowrap;
 }
 
+/* Emoji picker */
+.emoji-categories {
+  display: flex;
+  gap: 2px;
+  padding: 4px 4px 0;
+  border-bottom: 1px solid var(--vscode-editorGroup-border);
+  overflow-x: auto;
+}
+
+.emoji-category-btn {
+  padding: 4px 8px;
+  border: none;
+  background: transparent;
+  color: var(--vscode-foreground);
+  font-size: 11px;
+  cursor: pointer;
+  border-radius: 3px 3px 0 0;
+  white-space: nowrap;
+  opacity: 0.7;
+}
+
+.emoji-category-btn:hover {
+  opacity: 1;
+  background: var(--vscode-toolbar-hoverBackground);
+}
+
+.emoji-category-btn.active {
+  opacity: 1;
+  background: var(--vscode-toolbar-activeBackground);
+  border-bottom: 2px solid var(--vscode-focusBorder);
+}
+
+.emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 2px;
+  padding: 6px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.emoji-item {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.emoji-item:hover {
+  background: var(--vscode-toolbar-hoverBackground);
+}
+
 .image-warning {
   margin-top: 4px;
   padding: 4px 8px;
